@@ -1,0 +1,107 @@
+/* Scroll-driven infrastructure constellation. Every tile uses a real MoMaInf artifact. */
+.feature-sr {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+.feature-constellation {
+  position: relative; height: 310svh; margin-top: 100px;
+  color: var(--text); scroll-margin-top: 0;
+  background:
+    radial-gradient(55vw 45vw at 76% 12%, rgba(139, 92, 246, .16), transparent 65%),
+    radial-gradient(45vw 45vw at 12% 86%, rgba(34, 211, 238, .12), transparent 68%),
+    linear-gradient(180deg, #080d1c 0%, #0b1225 55%, #090d1b 100%);
+}
+.feature-constellation::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .4;
+  background-image: linear-gradient(rgba(148, 163, 184, .045) 1px, transparent 1px), linear-gradient(90deg, rgba(148, 163, 184, .045) 1px, transparent 1px);
+  background-size: 42px 42px;
+  mask-image: linear-gradient(180deg, transparent, black 18%, black 80%, transparent);
+}
+.feature-pin {
+  position: sticky; top: 0; height: 100svh; min-height: 440px;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden; isolation: isolate;
+}
+.feature-board {
+  position: relative;
+  width: min(1600px, calc(100vw - 48px), calc((100svh - 160px) * 1.77683));
+  aspect-ratio: 1672 / 941; flex-shrink: 0;
+}
+.feature-tile {
+  position: absolute; left: var(--tile-x); top: var(--tile-y);
+  width: var(--tile-w); height: var(--tile-h);
+  display: block; border-radius: clamp(8px, 1.4vw, 23px); overflow: hidden;
+  border: 1px solid rgba(148, 163, 184, .23);
+  background: #101a33; box-shadow: 0 12px 32px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(255,255,255,.12);
+  transform-origin: center; text-decoration: none;
+}
+.feature-tile img { display: block; width: 100%; height: 100%; object-fit: cover; filter: saturate(.86) contrast(1.05) brightness(.85); transition: transform .5s ease, filter .5s ease; }
+.feature-tile:hover img, .feature-tile:focus-visible img { transform: scale(1.04); filter: saturate(1) contrast(1.04) brightness(.98); }
+.feature-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(4, 8, 20, 0) 48%, rgba(4, 8, 20, .78) 100%); pointer-events: none; }
+.feature-label { position: absolute; left: clamp(10px, 1.1vw, 18px); right: clamp(10px, 1.1vw, 18px); bottom: clamp(9px, 1.1vw, 17px); color: #f4f8ff; font: 600 clamp(10px, 1.2vw, 16px)/1.2 var(--font); letter-spacing: -.01em; text-shadow: 0 2px 12px rgba(0,0,0,.5); }
+.feature-label [lang="zh"] { font-size: .92em; }
+.feature-brand { z-index: 2; display: grid; place-items: center; border-color: rgba(103, 232, 249, .42); background: radial-gradient(circle at 32% 20%, rgba(34, 211, 238, .28), transparent 45%), linear-gradient(135deg, #111e3c, #21184b 80%); box-shadow: 0 0 70px rgba(34, 211, 238, .12), inset 0 1px 0 rgba(255,255,255,.14); }
+.feature-brand-mark { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; padding: clamp(10px, 1.5vw, 24px); text-align: left; }
+.feature-brand-row { display: inline-flex; flex-direction: row; flex-wrap: nowrap; align-items: center; justify-content: center; gap: clamp(12px, 1.4vw, 24px); }
+.feature-brand-logo { width: clamp(34px, 4.4vw, 72px); height: clamp(34px, 4.4vw, 72px); color: #1d1d1f; flex: 0 0 auto; display: block; }
+.feature-brand-mark span { display: block; white-space: nowrap; font-size: clamp(28px, 4vw, 64px); font-weight: 800; letter-spacing: -.05em; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; line-height: 1; }
+.feature-brand-mark small { display: block; margin-top: clamp(8px, .9vw, 14px); color: #c7f3ff; font: 10px var(--mono); letter-spacing: .12em; text-transform: uppercase; }
+.feature-tile:focus-visible { outline: 3px solid #67e8f9; outline-offset: 3px; }
+.feature-constellation.is-animated .feature-tile:not(.feature-brand) { opacity: 0; visibility: hidden; will-change: transform, opacity; }
+.feature-constellation.is-animated .feature-tile.is-visible { visibility: visible; }
+.feature-scroll-cue { position: absolute; bottom: 58px; left: 0; width: 100%; display: flex; align-items: center; justify-content: center; gap: 12px; color: #a8b4ce; font-size: 13px; letter-spacing: .02em; pointer-events: none; }
+.feature-cue-arrow { color: var(--cyan); font-size: 19px; }
+.feature-art-note { position: absolute; bottom: 20px; left: 16px; right: 16px; margin: 0; text-align: center; font-size: 11px; color: #7482a0; }
+.feature-skip { position: absolute; left: 50%; bottom: 58px; transform: translateX(-50%); padding: 8px 16px; background: rgba(34,211,238,.14); border: 1px solid rgba(103,232,249,.38); border-radius: 999px; color: #e8fbff; font: 500 13px var(--font); opacity: 0; pointer-events: none; }
+.feature-skip:focus-visible { opacity: 1; pointer-events: auto; }
+.feature-constellation:not(.is-animated) { height: auto; }
+.feature-constellation:not(.is-animated) .feature-pin { position: relative; }
+.feature-constellation:not(.is-animated) .feature-scroll-cue, .feature-constellation:not(.is-animated) .feature-skip { display: none; }
+@media (max-width: 700px) {
+  .feature-constellation { margin-top: 64px; height: auto; scroll-margin-top: 100px; }
+  .feature-pin { height: auto; min-height: 0; position: relative; display: block; padding: 32px 12px 48px; }
+  .feature-board { width: 100%; aspect-ratio: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .feature-tile { position: relative; left: auto; top: auto; width: 100%; height: auto; aspect-ratio: var(--tile-ratio); border-radius: 12px; }
+  .feature-brand { order: -1; grid-column: 1 / -1; }
+  .feature-tile[data-feature="episodes"], .feature-tile[data-feature="physics"] { grid-column: 1 / -1; }
+  .feature-scroll-cue, .feature-skip { display: none; }
+  .feature-art-note { bottom: 14px; font-size: 9px; }
+  .feature-label { font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .feature-constellation { height: auto !important; }
+  .feature-pin { position: relative; }
+  .feature-tile { transform: none !important; opacity: 1 !important; visibility: visible !important; }
+  .feature-scroll-cue, .feature-skip { display: none; }
+}
+
+/* Light materials shared with the refreshed project page. Motion geometry is unchanged. */
+.feature-constellation { margin-top: 0; background: #f5f5f7; }
+.feature-constellation::before { display: none; }
+.feature-tile { border-color: rgba(0,0,0,.08); box-shadow: 0 8px 24px rgba(0,0,0,.09); background: #e8e8ec; }
+.feature-tile img { filter: saturate(.9); }
+.feature-brand { background: #fff; border-color: rgba(0,0,0,.05); box-shadow: 0 8px 28px rgba(0,0,0,.04); }
+.feature-brand-mark span { background: none; color: #1d1d1f; font-weight: 650; }
+.feature-brand-mark small { color: #68686c; }
+.feature-scroll-cue, .feature-art-note { color: #68686c; }
+.feature-cue-arrow { color: #0071e3; }
+.feature-skip { min-height: 44px; background: #fff; border-color: #d4d4da; color: #1d1d1f; }
+.feature-tile:focus-visible { outline-color: #0071e3; }
+/* Frame selection happens inside the tile; scroll geometry stays unchanged. */
+.feature-frame { position: absolute; inset: 0; overflow: hidden; transition: transform .5s ease; }
+.feature-frame img { position: absolute; top: var(--frame-top, 0%); left: 50%; height: var(--frame-height, 200%); width: auto; max-width: none; object-fit: initial; transform: translateX(var(--frame-shift, -25%)); }
+.feature-tile:hover .feature-frame img, .feature-tile:focus-visible .feature-frame img { transform: translateX(var(--frame-shift, -25%)); }
+.feature-tile:hover .feature-frame, .feature-tile:focus-visible .feature-frame { transform: scale(1.04); }
+.feature-tile .d01-world { object-position: 65% center; }
+.feature-sensor, .feature-camera { position: absolute; inset: 0; display: grid; gap: 2px; background: #111; }
+.feature-sensor { grid-template-rows: 58% 42%; }
+.feature-camera { grid-template-rows: 52% 48%; }
+.feature-sensor img, .feature-camera img { min-height: 0; object-fit: cover; }
+.feature-sensor img:last-child { object-fit: contain; padding: 0 4px 12px; }
+.feature-camera img:last-child { object-position: center 40%; }
+@media (prefers-reduced-motion: reduce) {
+  .feature-tile img, .feature-frame { transition: none; }
+  .feature-tile:hover .feature-frame, .feature-tile:focus-visible .feature-frame { transform: none; }
+}
+@media (max-width: 700px) { .feature-constellation { margin-top: 0; } }
+@media (prefers-contrast: more) { .feature-tile { border-color: #68686c; } .feature-label { background: #111; padding: .25rem; } }
