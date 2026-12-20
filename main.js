@@ -522,18 +522,25 @@
     });
   }
 
-  const copy = document.querySelector('.copy-command');
-  copy?.addEventListener('click', async () => {
-    const code = document.getElementById('quickstart');
-    const status = document.querySelector('.copy-status');
-    try {
-      await navigator.clipboard.writeText(code.textContent);
-      status.textContent = localized('Commands copied.','命令已复制。');
-    } catch {
-      const range = document.createRange();range.selectNodeContents(code);
-      const selection = window.getSelection();selection.removeAllRanges();selection.addRange(range);
-      status.textContent = localized('Commands selected. Use your browser’s Copy command.','命令已选中，请使用浏览器的复制操作。');
-    }
+  all('.terminal').forEach(panel => {
+    const code = panel.querySelector('pre code');
+    const status = panel.querySelector('.copy-status');
+    panel.querySelector('.copy-command').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(code.textContent);
+        status.textContent = code.id === 'bibtex'
+          ? localized('BibTeX copied.', 'BibTeX 已复制。')
+          : localized('Commands copied.', '命令已复制。');
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(code);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        status.textContent = localized('Text selected. Use your browser’s Copy command.', '文本已选中，请使用浏览器的复制操作。');
+      }
+    });
+    document.addEventListener('momainf:language', () => { status.textContent = ''; });
   });
 
   // Deep links reveal their command group before positioning it in view.
