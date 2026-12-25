@@ -206,6 +206,128 @@
   // are painted or preloaded. The actual photo is shared with the scene viewer.
   const title = item => text(item.name,item.nameZh);
   const count = n => String(n).padStart(2,'0');
+  // Each SceneSpec owns one node throughout the session. Its address in the
+  // star field stays the same when the slideshow changes the central preview.
+  const mode = $('.galaxy-mode');
+  const constellation = $('.constellation');
+  const wire = $('.star-link');
+  const NS = 'http://www.w3.org/2000/svg';
+  const orbits = [0,1,2].map(() => {
+    const ellipse = document.createElementNS(NS,'ellipse');
+    wire.before(ellipse);
+    return ellipse;
+  });
+  const hoverPreview = $('.star-hint');
+  let mapMode = true, focusedStar = -1, stellarTime = 0, mapSize;
+  function makeStar({item},i) {
+    const pin = document.createElement('button');
+    pin.className = 'scene-star';
+    pin.type = 'button';
+    pin.tabIndex = -1;
+    pin.dataset.spec = item.specId;
+    pin.innerHTML = '<i aria-hidden="true"></i><span aria-hidden="true"></span>';
+    const size = 4.4 + 2.3*(.5+.5*Math.sin(i*43.23));
+    pin.style.setProperty('--size',size.toFixed(2)+'px');
+    pin.style.setProperty('--spark', ['#acd4ff','#fff0cf','#c8daff','#e7d7ff','#92d5ff'][i%5]);
+    pin.addEventListener('pointerenter',e => {
+      if (e.pointerType !== 'mouse' || !mapMode || !active) return;
+      focusedStar=i;
+      if (i === selected) return;
+      const img = hoverPreview.querySelector('img');
+      hoverPreview.querySelector('span').textContent = title(item);
+      img.src=item.image;
+      const {x,y} = cards[i];
+      const left = Math.max(94, Math.min(mapSize.width-94,x));
+      hoverPreview.style.left=left+'px';
+      hoverPreview.style.top=(y>175 ? y-150 : y+22)+'px';
+      hoverPreview.hidden=false;
+    });
+    pin.addEventListener('pointerleave',clearHint);
+    pin.addEventListener('click',() => {
+      if (dragging) return;
+      clearHint();
+      if (selected === i) cards[i].button.click();
+      else moveTo(i,true);
+    });
+    constellation.append(pin);
+    return pin;
+  }
+  function clearHint() {
+    focusedStar=-1;
+    hoverPreview.hidden=true;
+  }
+  function resizeMap() {
+    if (!cards || !mapMode) return;
+    const width = root.clientWidth, height = root.clientHeight;
+    const portrait = width < .88*height;
+    const midX = width*.5, midY = height*.455;
+    const short = height <= 590 && width > height;
+    const rx = (portrait ? [.337,.4,.463] : [.316,.386,.455]).map(r => width*r);
+    const heights = short ? [.194,.25,.31] : portrait ? [.209,.258,.303] : [.231,.264,.299];
+    const ry = heights.map(r => height*r);
+    const slope = short ? -.02 : portrait ? -.035 : -.061;
+    const shear = slope*height/width;
+    const matrix = 'matrix(1 '+shear+' 0 1 '+midX+' '+midY+')';
+    for (let i=0;i<3;i++) {
+      orbits[i].setAttribute('rx',rx[i]);
+      orbits[i].setAttribute('ry',ry[i]);
+      orbits[i].setAttribute('transform',matrix);
+    }
+    mapSize = {width,height,midX,midY,rx,ry,shear,portrait};
+    placeStars();
+  }
+  function placeStars() {
+    if (!mapSize) return;
+    const {width,height,midX,midY,rx,ry,shear,portrait} = mapSize;
+    const labels = [];
+    // Small deterministic eccentricities keep the trails readable in motion.
+    for (const c of cards) {
+      const ring = c.item.ring;
+      const phase = c.item.angleDeg * Math.PI / 180 + stellarTime * [.017,.012,.009][ring] - .32;
+      const dx = rx[ring] * Math.cos(phase) * (1+c.item.rJitter*.28);
+      const dy = ry[ring] * Math.sin(phase) * (1+c.item.yJitter*.34);
+      c.x = midX + dx;
+      c.y = midY + dy + dx*shear;
+      c.pin.style.transform='translate3d('+c.x.toFixed(2)+'px,'+c.y.toFixed(2)+'px,0) translate(-50%,-50%)';
+    }
+    const star = cards[selected];
+    wire.setAttribute('x1',midX);
+    wire.setAttribute('y1',midY);
+    wire.setAttribute('x2',star.x);
+    wire.setAttribute('y2',star.y);
+    // A few names give a sense of scale. On compact displays the selected
+    // photo carries the label, leaving space for touch targets in the sky.
+    const showNames = !portrait && width>=960 && height>=660;
+    for (const [i,c] of cards.entries()) {
+      let visible = false;
+      if (showNames && i!==selected && c.item.ring>0 && i%4===0) {
+        const x=c.x, y=c.y+22;
+        visible = x>94 && x<width-94 && y>115 && y<height*.74 &&
+          !cards.some(n => Math.abs(x-n.x)<84 && Math.abs(y-n.y)<19) &&
+          !labels.some(n=>Math.abs(x-n.x)<168 && Math.abs(y-n.y)<68);
+        if (visible) labels.push({x,y});
+      }
+      if (visible !== c.named) {
+        c.named = visible;
+        c.pin.classList.toggle('named',visible);
+      }
+    }
+  }
+  function labelMode() {
+    const name = mapMode ? text('Gallery view','画廊视图') : text('Star map','星图视图');
+    mode.setAttribute('aria-label',name);
+    mode.title=name;
+  }
+  mode.addEventListener('click',()=>{
+    mapMode=!mapMode;
+    root.classList.toggle('map-mode',mapMode);
+    constellation.hidden=!mapMode;
+    clearHint();
+    labelMode();
+    resizeMap();
+    arrange();
+  });
+
   function makeCard(item,index) {
     const node = document.createElement('div');
     node.className = 'galaxy-star';
@@ -236,11 +358,14 @@
     return {node, button, image, item};
   }
   function setLabels() {
+    labelMode();
     grid.setAttribute('aria-label',text('All scenes','全部场景'));
     pause.classList.toggle('paused',!playing);
     pause.setAttribute('aria-label', playing ? text('Pause slideshow','暂停轮播') : text('Play slideshow','开始轮播'));
     if (!cards) return;
-    for (const {button,item} of cards) {
+    for (const {button,item,pin} of cards) {
+      pin.setAttribute('aria-label',title(item));
+      pin.querySelector('span').textContent = title(item);
       button.querySelector('.plaque-name').textContent = title(item);
       button.querySelector('.plaque-meta').textContent = item.areaM2.toFixed(1) + ' m²   ·   ' +
         item.objects + text(' objects', ' 个物体');
@@ -256,7 +381,9 @@
     ticks.querySelector('.current')?.classList.remove('current');
     ticks.children[selected].classList.add('current');
     for (let i = 0; i<n; i++) {
-      const {node,button,image,item} = cards[i];
+      const {node,button,image,item,pin} = cards[i];
+      pin.setAttribute('aria-current',String(i===selected));
+      pin.tabIndex = i===selected ? 0 : -1;
       const offset = (i-selected+Math.floor(n*1.5))%n-Math.floor(n/2);
       const d = Math.abs(offset);
       node.hidden = d > 5;
@@ -284,22 +411,27 @@
       if (d) button.removeAttribute('aria-haspopup');
       else button.setAttribute('aria-haspopup','dialog');
     }
+    if (mapMode) placeStars();
     layer.setAttribute('aria-label',text('Scene ','场景 ') + count(selected+1) + ' / ' + n);
   }
 
   function moveTo(index,manual = false) {
     if (!cards) return;
     const follow = layer.contains(document.activeElement);
+    const starFocus = constellation.contains(document.activeElement) && document.activeElement.matches(':focus-visible');
     selected = (index + cards.length) % cards.length;
     elapsed = 0;
     meter.style.strokeDashoffset = 1;
     arrange();
     if (follow && manual) cards[selected].button.focus({preventScroll:true});
+    if (starFocus && manual) cards[selected].pin.focus({preventScroll:true});
   }
   function initialize() {
     if (records) return;
     records = window.sceneCatalog.then(({stars}) => {
       cards = stars.map(makeCard);
+      cards.forEach((card,i) => card.pin = makeStar(card,i));
+      resizeMap();
       layer.replaceChildren(...cards.map(c=>c.node));
       range.max = cards.length;
       $('.galaxy-total').textContent = count(cards.length);
@@ -331,8 +463,12 @@
       if (sky && !reduced.matches && (!active || playing)) {
         orbitTime += dt*.001;
         drawLights(sky);
+        if (active && cards && mapMode && focusedStar<0 && !dragging) {
+          stellarTime += dt*.001;
+          placeStars();
+        }
       }
-      if (active && playing && cards && !dragging && !layer.querySelector(':focus-visible')) {
+      if (active && playing && cards && !dragging && focusedStar<0 && !layer.querySelector(':focus-visible') && !constellation.querySelector(':focus-visible')) {
         // Reading time starts when the selected image has loaded. If the
         // next one is still arriving, hold this frame instead of a blank one.
         const current = cards[selected].image;
@@ -375,6 +511,7 @@
       if (entryVisible) makeSky(entry);
       if (active) {
         makeSky(field);
+        resizeMap();
         arrange();
       }
     },120);
@@ -390,6 +527,7 @@
     root.classList.add('is-active');
     initialize();
     makeSky(field);
+    resizeMap();
     sign();
     close.focus({preventScroll:true});
     elapsed = 0;
@@ -398,6 +536,7 @@
   }
   function dismiss() {
     active = false;
+    clearHint();
     root.classList.remove('is-active');
     html.classList.remove('galaxy-open');
     const target = opener?.getClientRects().length && opener !== document.body
@@ -414,7 +553,7 @@
     const trigger = e.target.closest('[data-open-galaxy]');
     if (trigger) show(trigger);
   });
-  grid.addEventListener('click', () => document.getElementById('all-scenes').click());
+  grid.addEventListener('click', () => { clearHint(); document.getElementById('all-scenes').click(); });
   $('.galaxy-prev').addEventListener('click',()=>moveTo(selected-1,true));
   $('.galaxy-next').addEventListener('click',()=>moveTo(selected+1,true));
   pause.addEventListener('click',()=>toggle(!playing));
@@ -485,10 +624,10 @@
     }
     if (e.target === range && !['Escape','Tab'].includes(e.key)) return;
     if (e.key === 'Tab') {
-      const last = bar.hidden ? grid : $('.galaxy-next');
-      if (document.activeElement === (e.shiftKey ? grid : last) || !root.contains(document.activeElement)) {
+      const last = bar.hidden ? close : $('.galaxy-next');
+      if (document.activeElement === (e.shiftKey ? mode : last) || !root.contains(document.activeElement)) {
         e.preventDefault();
-        (e.shiftKey ? last : grid).focus({preventScroll:true});
+        (e.shiftKey ? last : mode).focus({preventScroll:true});
       }
       return;
     }

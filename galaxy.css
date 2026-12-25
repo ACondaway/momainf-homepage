@@ -290,3 +290,119 @@ html.galaxy-open { overflow: hidden; overscroll-behavior: none }
 @media (max-height: 590px) and (orientation: landscape) {
   .galaxy-scrub { display: none }
 }
+
+/* In the default map each SceneSpec has its own persistent orbiting star.
+   The gallery toggle keeps the larger photographic carousel available. */
+.map-mode .mode-stars, .galaxy-root:not(.map-mode) .mode-gallery { display: none }
+.galaxy-root.map-mode { --card: min(35vw,51dvh,820px); --radius: clamp(12px,1.3vw,22px) }
+.map-mode .galaxy-star { transform: scale(.94); opacity: 0; pointer-events: none; transition: opacity .42s, transform .63s var(--ease) }
+.map-mode .galaxy-star.is-hovered { transform: scale(1); opacity: 1; pointer-events: auto }
+.map-mode .galaxy-star.is-hovered .plaque { transition: opacity .33s }
+.map-mode .plaque-open { width: clamp(33px,3.2vw,44px); height: auto; aspect-ratio: 1 }
+.map-mode .plaque-name { font-size: clamp(21px,calc(var(--card)*.064),50px) }
+.map-mode .plaque-meta { font-size: clamp(12px,calc(var(--card)*.032),18px) }
+.constellation, .star-trails { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none }
+.constellation { z-index: 2; opacity: 0; transition: opacity .55s }
+.is-active .constellation { opacity: 1 }
+.star-trails ellipse { stroke: #c5dfff2b; fill: none; stroke-width: .8px }
+.star-trails ellipse:nth-of-type(2) { stroke: #b9cae02e; stroke-dasharray: 1 4 }
+.star-trails ellipse:last-of-type { stroke: #ced4ff1c }
+.star-link { stroke: #badaffb8; stroke-width: 1; filter: drop-shadow(0 0 3px #aecfff) }
+.constellation .star-trails { z-index: -1 }
+.map-mode .galaxy-stars { z-index: 3; pointer-events: none }
+.map-mode .galaxy-scrub { bottom: 18.1% }
+.map-mode .galaxy-star { top: 45.5% }
+.scene-star {
+  position: absolute; top: 0; left: 0; display: grid; place-items: center;
+  width: 37px; height: 37px; pointer-events: auto; border-radius: 50%;
+  will-change: transform;
+}
+.scene-star i {
+  display: block;
+  width: var(--size); height: var(--size);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--spark);
+  box-shadow: 0 0 3px 1px currentColor, 0 0 10px 2px currentColor, 0 0 24px 2px currentColor;
+  transition: transform .4s var(--ease), box-shadow .4s;
+}
+.scene-star i::before, .scene-star i::after {
+  content:""; display:block; position:absolute;
+  top: 50%; left: 50%; width: 1px; height: calc(var(--size) * 4.8);
+  background: linear-gradient(transparent,#fff,transparent);
+  transform: translate(-50%,-50%);
+}
+.scene-star i::after { transform: translate(-50%,-50%) rotate(90deg); height: calc(var(--size) * 3.2) }
+.scene-star:nth-of-type(3n) i::before, .scene-star:nth-of-type(3n) i::after { opacity: .3 }
+.scene-star:nth-of-type(4n) i { opacity: .78 }
+.scene-star span {
+  position: absolute; white-space: nowrap; left: 50%; top: calc(50% + 12px); transform: translateX(-50%);
+  color: #d9e6fb; font-size: clamp(11px,.9vw,15px); letter-spacing: .015em;
+  text-shadow: 0 1px 7px #020407,0 0 12px #020407; opacity: 0; transition: opacity .5s; pointer-events: none;
+}
+.scene-star.named span { opacity: .84 }
+.scene-star[aria-current=true], .scene-star:hover { z-index: 2 }
+.scene-star:is(:hover,:focus-visible) i { transform: scale(1.6) }
+.scene-star[aria-current=true] i {
+  color: #bce8ff;
+  opacity: 1;
+  transform: scale(1.7);
+  box-shadow: 0 0 3px 1px #fff,0 0 9px 3px #bde2ff,0 0 26px 9px #5693fda6;
+}
+.scene-star[aria-current=true]::before, .scene-star[aria-current=true]::after {
+  content:""; position: absolute; width: 32px; height: 32px;
+  border-radius: 50%; border: 1px solid #d4eaffc9;
+}
+.scene-star[aria-current=true]::after {
+  width: 41px; height: 41px; border-color: #d4eaff59;
+  animation: starlight 2.9s ease-out infinite;
+}
+@keyframes starlight { 0% { opacity:1; transform: scale(.78) } 85%,100% { opacity: 0; transform: scale(1.56) } }
+.star-hint {
+  position: absolute; z-index: 7; transform: translateX(-50%); pointer-events: none;
+  width: 170px; color: white; background: #0b101de0; backdrop-filter: blur(18px);
+  padding: 5px; border-radius: 15px; border: 1px solid #ffffff3d; box-shadow: 0 9px 30px #0009;
+}
+.star-hint img { width: 100%; aspect-ratio: 1.7; object-fit: cover; border-radius: 11px }
+.star-hint span { display: block; padding: 7px 1px 3px; font-size: 13px; text-align: center; line-height: 1.15 }
+@media(max-aspect-ratio: 6/5) {
+  .galaxy-root.map-mode { --card: min(39vw,36dvh) }
+}
+@media(max-aspect-ratio: 7/8) {
+  .galaxy-root.map-mode { --card: min(45vw,29dvh) }
+  .map-mode .galaxy-star { aspect-ratio: 1.12; margin-top: calc(var(--card) * -.44643) }
+}
+@media(max-width: 690px) and (orientation: portrait) {
+  .galaxy-top { gap: 7px }
+  .galaxy-top .galaxy-mode, .galaxy-top .galaxy-grid, .galaxy-top .galaxy-close { width: 35px; height: 35px }
+  .map-mode .galaxy-star { aspect-ratio: 1.13; margin-top: calc(var(--card) * -.44248) }
+  .galaxy-root.map-mode { --card: min(48vw,26dvh) }
+  .map-mode .plaque { padding: 9% 7% }
+  .map-mode .plaque-name { font-size: clamp(17px,4.65vw,24px) }
+  .map-mode .plaque-meta { font-size: 11px }
+  .map-mode .plaque-open { width: 26px; bottom: auto; top: 5% }
+  .map-mode .plaque-open svg { width: 16px; height: 16px }
+}
+@media(max-width: 960px), (max-height: 610px) {
+  .scene-star { width: 26px; height: 26px }
+  .scene-star i { width: calc(var(--size) * .71); height: calc(var(--size) * .71); box-shadow: 0 0 3px currentColor, 0 0 9px 1px currentColor }
+  .scene-star i::before { height: 15px }
+  .scene-star i::after { height: 9px }
+  .scene-star[aria-current=true]::before { width: 22px; height: 22px }
+  .scene-star[aria-current=true]::after { width: 29px; height: 29px }
+}
+@media(max-height: 590px) and (orientation: landscape) {
+  .galaxy-root.map-mode { --card: min(33vw,45dvh) }
+  .scene-star { width: 22px; height: 22px }
+  .map-mode .plaque-open { width: 26px; top: 5%; bottom: auto }
+  .map-mode .plaque-name { font-size: 17px }
+  .map-mode .plaque-meta { font-size: 11px }
+}
+/* Let stars pass through the transparent space between the toolbar buttons. */
+.galaxy-top { pointer-events: none }
+.galaxy-top button, .galaxy-lockup { pointer-events: auto }
+@media(max-width: 700px) and (orientation: landscape) {
+  .galaxy-top .galaxy-grid { width: 36px; padding-inline: 0 }
+  .galaxy-top .galaxy-grid span { display: none }
+  .galaxy-top { gap: 8px }
+}
