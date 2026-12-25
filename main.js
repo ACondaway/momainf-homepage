@@ -49,7 +49,9 @@
   const anchors = $$('a', links);
   const sections = anchors.map(a => $(a.hash));
   function tracePosition() {
-    const index = sections.findLastIndex(el => el.getBoundingClientRect().top < innerHeight * .32);
+    const inGalaxy = $('.cosmos').getBoundingClientRect().top < innerHeight * .45;
+    $('#links [data-open-galaxy]').classList.toggle('current', inGalaxy);
+    const index = inGalaxy ? -1 : sections.findLastIndex(el => el.getBoundingClientRect().top < innerHeight * .32);
     anchors.forEach((a, i) => {
       if (i === index) a.setAttribute('aria-current', 'location');
       else a.removeAttribute('aria-current');
@@ -58,34 +60,118 @@
   addEventListener('scroll', tracePosition, { passive: true });
   tracePosition();
 
-  // The first still is the only large image needed to paint the cover.
-  const shots = $$('.shots button');
+  // Keep each carousel's position and remaining time while it is off screen.
+  const dialogs = $$('dialog');
+  const autoEnabled = () => !reduced.matches && !navigator.connection?.saveData;
+  const covered = () => document.hidden || html.classList.contains('galaxy-open') || $('dialog[open]');
+  const syncMotion = () => document.dispatchEvent(new Event('momainf:motion'));
+  new MutationObserver(syncMotion).observe(html, { attributeFilter: ['class'] });
+  for (const dialog of dialogs) {
+    new MutationObserver(syncMotion).observe(dialog, { attributeFilter: ['open'] });
+  }
+  document.addEventListener('visibilitychange', syncMotion);
+  reduced.addEventListener('change', syncMotion);
+
+  function onScreen(target, update) {
+    let visible = false;
+    const sync = () => update(visible && !covered());
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting && entry.intersectionRatio >= .25;
+      sync();
+    }, { threshold: .25 }).observe(target);
+    document.addEventListener('momainf:motion', sync);
+  }
+
+  function carousel(target, controls, duration, advance, en, zh) {
+    const toggle = document.createElement('button');
+    toggle.className = 'reel-toggle';
+    toggle.type = 'button';
+    toggle.innerHTML = '<svg viewBox="0 0 40 40" aria-hidden="true">' +
+      '<circle class="track" cx="20" cy="20" r="17"/>' +
+      '<circle class="elapsed" cx="20" cy="20" r="17" pathLength="1" transform="rotate(-90 20 20)"/>' +
+      '<path class="pause-icon" d="M15 14h3.3v12H15zM21.7 14H25v12h-3.3z"/>' +
+      '<path class="play-icon" d="M16 13.6 26.4 20 16 26.4Z"/></svg>';
+    controls.append(toggle);
+    const ring = $('.elapsed', toggle);
+    let enabled = autoEnabled();
+    let visible = false;
+    let start, frame, elapsed = 0;
+    function paint() {
+      toggle.dataset.running = enabled;
+      const action = enabled ? text('Pause ', '暂停') : text('Play ', '播放');
+      toggle.setAttribute('aria-label', action + text(en, zh));
+      toggle.title = toggle.getAttribute('aria-label');
+    }
+    function reset() {
+      elapsed = 0;
+      start = performance.now();
+      ring.style.strokeDashoffset = 1;
+    }
+    function tick(now) {
+      elapsed += Math.max(0, now - start);
+      start = now;
+      if (elapsed >= duration) {
+        reset();
+        advance();
+      }
+      ring.style.strokeDashoffset = 1 - elapsed / duration;
+      frame = requestAnimationFrame(tick);
+    }
+    function sync() {
+      cancelAnimationFrame(frame);
+      if (visible && enabled) {
+        start = performance.now();
+        frame = requestAnimationFrame(tick);
+      }
+      paint();
+    }
+    onScreen(target, active => { visible = active; sync(); });
+    toggle.addEventListener('click', () => { enabled = !enabled; sync(); });
+    reduced.addEventListener('change', () => { enabled = autoEnabled(); sync(); });
+    document.addEventListener('momainf:language', paint);
+    paint();
+    return { reset, running: () => visible && enabled };
+  }
+
+  // Decode before swapping so a slow connection never leaves the hero blank.
+  const shots = $$('.shots [data-shot]');
   let chosen = shots[0];
+  let requested = chosen;
   function updateShotLabel() {
     $('.shot.visible').alt = chosen.getAttribute('aria-label');
   }
+  async function showShot(shot, automatic) {
+    requested = shot;
+    if (shot === chosen) return;
+    const next = new Image();
+    next.className = 'shot';
+    next.src = 'media/' + shot.dataset.shot + '.webp';
+    try { await next.decode(); } catch { return; }
+    if (shot !== requested || (automatic && !coverReel.running())) return;
+    const old = $('.shot.visible');
+    old.alt = '';
+    old.className = 'shot leaving';
+    chosen = shot;
+    $('.backdrop').append(next);
+    next.getBoundingClientRect();
+    next.classList.add('visible');
+    setTimeout(() => old.remove(), 680);
+    shots.forEach(button => button.setAttribute('aria-pressed', button === shot));
+    updateShotLabel();
+    coverReel.reset();
+  }
+  const coverReel = carousel($('.hero'), $('.shots'), 6000, () => {
+    showShot(shots[wrap(shots.indexOf(chosen) + 1, shots.length)], true);
+  }, 'featured images', '首屏轮播');
   for (const shot of shots) {
-    shot.addEventListener('click', async () => {
-      chosen = shot;
-      const next = new Image();
-      next.className = 'shot';
-      next.src = 'media/' + shot.dataset.shot + '.webp';
-      try { await next.decode(); } catch { return; }
-      if (shot !== chosen) return;
-      const old = $('.shot.visible');
-      const container = $('.backdrop');
-      container.append(next);
-      next.getBoundingClientRect();
-      old.classList.remove('visible');
-      next.classList.add('visible');
-      setTimeout(() => old.remove(), 650);
-      shots.forEach(button => button.setAttribute('aria-pressed', button === shot));
-      updateShotLabel();
+    shot.addEventListener('click', () => {
+      coverReel.reset();
+      showShot(shot, false);
     });
   }
   document.addEventListener('momainf:language', updateShotLabel);
+  updateShotLabel();
 
-  const dialogs = $$('dialog');
   for (const dialog of dialogs) {
     $('[data-close]', dialog).addEventListener('click', () => dialog.close());
     dialog.addEventListener('click', e => {
@@ -119,58 +205,85 @@
   clips.push({file: 'pullback', title: () => text('From one room to many', '从一个房间到更多场景'), poster: 'parallel'});
   let inView = false;
   let stageIndex = 0;
-  let manualPause = false;
+  let manualPause = !autoEnabled();
   let playing = 0;
+  monitor.loop = false;
   function setFilm(video, clip) {
     video.muted = true;
     video.poster = 'media/' + clip.poster + '.webp';
     video.src = 'media/' + clip.file + '.mp4';
     video.load();
   }
-  function resumeMonitor() {
-    if (inView && !document.hidden && !manualPause && !html.classList.contains('galaxy-open') && !$('dialog[open]')) {
-      monitor.play().catch(() => {});
-    }
+  // Reserve enough space for the longest description at the current width.
+  const descriptions = stages.map(el => $('p', el));
+  const stageList = $('.stages');
+  function sizeDescriptions() {
+    const hidden = descriptions.map(el => el.hidden);
+    stageList.style.removeProperty('--story-height');
+    descriptions.forEach(el => el.hidden = false);
+    const height = Math.max(...descriptions.map(el => el.offsetHeight));
+    descriptions.forEach((el, i) => el.hidden = hidden[i]);
+    stageList.style.setProperty('--story-height', height + 'px');
   }
-  function syncMotion() {
-    if (document.hidden || $('dialog[open]') || html.classList.contains('galaxy-open')) monitor.pause();
-    else resumeMonitor();
+  new ResizeObserver(sizeDescriptions).observe(stageList);
+  document.addEventListener('momainf:language', sizeDescriptions);
+
+  function expandStage(index) {
+    stageIndex = index;
+    stages.forEach((el, j) => {
+      $('button', el).setAttribute('aria-expanded', index === j);
+      descriptions[j].hidden = index !== j;
+    });
+    monitor.setAttribute('aria-labelledby', $('button', stages[index]).id);
   }
-  monitor.addEventListener('pause', () => {
-    if (inView && !document.hidden && !monitor.seeking && !$('dialog[open]') && !html.classList.contains('galaxy-open') && monitor.readyState >= 2) manualPause = true;
+  function playStage(index) {
+    expandStage(index);
+    stageList.style.setProperty('--played', 0);
+    setFilm(monitor, clips[index]);
+    manualPause = false;
+    monitor.play().catch(() => {});
+  }
+  monitor.addEventListener('timeupdate', () => {
+    stageList.style.setProperty('--played', monitor.currentTime / monitor.duration || 0);
   });
-  monitor.addEventListener('play', () => { manualPause = false; });
-  manualPause = reduced.matches || !!navigator.connection?.saveData;
+  monitor.addEventListener('pause', () => {
+    if (inView && !covered() && !monitor.ended && monitor.paused && monitor.readyState >= 2) manualPause = true;
+  });
+  monitor.addEventListener('play', () => {
+    manualPause = false;
+    if (descriptions[stageIndex].hidden) expandStage(stageIndex);
+  });
+  monitor.addEventListener('ended', () => {
+    if (inView && !covered() && !manualPause && autoEnabled()) {
+      playStage(wrap(stageIndex + 1, stages.length));
+    }
+  });
   setFilm(monitor, clips[0]);
-  new IntersectionObserver(([entry]) => {
-    inView = entry.isIntersecting;
-    if (inView) resumeMonitor();
-    else monitor.pause();
-  }, {threshold: .32}).observe(monitor);
-  new MutationObserver(syncMotion).observe(html, {attributeFilter:['class']});
-  dialogs.forEach(dialog => new MutationObserver(syncMotion).observe(dialog, {attributeFilter: ['open']}));
-  document.addEventListener('visibilitychange', syncMotion);
+  onScreen(monitor, active => {
+    inView = active;
+    if (!active) monitor.pause();
+    else if (!manualPause && monitor.paused) monitor.play().catch(() => {});
+  });
+  reduced.addEventListener('change', () => {
+    manualPause = !autoEnabled();
+    if (manualPause) monitor.pause();
+    else if (inView) monitor.play().catch(() => {});
+  });
   stages.forEach((stage, i) => {
     const heading = $('button', stage);
     heading.addEventListener('click', () => {
-      if (stageIndex === i) {
-        const expanded = heading.getAttribute('aria-expanded') === 'true';
-        heading.setAttribute('aria-expanded', !expanded);
-        $('p', stage).hidden = expanded;
-        if (expanded) monitor.pause();
-        else monitor.play().catch(() => {});
+      if (stageIndex === i && !descriptions[i].hidden) {
+        heading.setAttribute('aria-expanded', 'false');
+        descriptions[i].hidden = true;
+        manualPause = true;
+        monitor.pause();
         return;
       }
-      stageIndex = i;
-      stages.forEach((el, j) => {
-        $('button', el).setAttribute('aria-expanded', j === i);
-        $('p', el).hidden = j !== i;
-      });
-      monitor.setAttribute('aria-labelledby', heading.id);
-      setFilm(monitor, clips[i]);
-      manualPause = false;
       if (monitor.getBoundingClientRect().bottom < 140) monitor.scrollIntoView({block:'center'});
-      monitor.play().catch(() => {});
+      if (stageIndex === i) {
+        expandStage(i);
+        monitor.play().catch(() => {});
+      } else playStage(i);
     });
   });
   function selectClip(index) {
@@ -193,7 +306,17 @@
   });
   bindArrows(player, n => selectClip(playing + n));
   film.addEventListener('ended', () => {
-    if (playing < clips.length - 1) selectClip(playing + 1);
+    if (player.open && !document.hidden && (playing < clips.length - 1 || autoEnabled())) {
+      selectClip(playing + 1);
+    }
+  });
+  let resumeFilm = false;
+  document.addEventListener('visibilitychange', () => {
+    if (!player.open) return;
+    if (document.hidden) {
+      resumeFilm = !film.paused;
+      film.pause();
+    } else if (resumeFilm) film.play().catch(() => {});
   });
   player.addEventListener('close', () => {
     film.pause();
@@ -202,15 +325,29 @@
     film.load();
   });
 
-  $('.rotate-btn').addEventListener('click', e => {
-    const btn = e.currentTarget;
-    const side = btn.getAttribute('aria-pressed') === 'false';
-    const pic = $('.exhibit img');
+  const camera = $('.rotate-btn');
+  const figure = $('.exhibit figure');
+  const cameraReel = carousel(figure, figure, 6000, () => changeAngle(true), 'camera views', '展厅视角轮播');
+  let angleRequest = 0;
+  async function changeAngle(automatic) {
+    const request = ++angleRequest;
+    const side = camera.getAttribute('aria-pressed') === 'false';
+    const pic = $('img', figure);
+    const next = pic.cloneNode(false);
     const path = 'media/ceramics' + (side ? '-side' : '');
-    btn.setAttribute('aria-pressed', side);
-    pic.srcset = path + '.webp 1920w, ' + path + '-2x.webp 3840w';
-    pic.src = path + '.webp';
-  });
+    next.loading = 'eager';
+    next.srcset = path + '.webp 1920w, ' + path + '-2x.webp 3840w';
+    next.src = path + '.webp';
+    try { await next.decode(); } catch { return; }
+    if (request !== angleRequest || (automatic && !cameraReel.running())) return;
+    camera.setAttribute('aria-pressed', side);
+    pic.before(next);
+    pic.className = 'departing';
+    pic.alt = '';
+    setTimeout(() => pic.remove(), 550);
+    cameraReel.reset();
+  }
+  camera.addEventListener('click', () => { cameraReel.reset(); changeAngle(false); });
 
   // Both browsing modes resolve the same SceneSpec records.
   const shelf = $('#featured');
@@ -267,7 +404,12 @@
     input.placeholder = text('Search by name or SceneSpec ID', '按场景名称或 SceneSpec 编号搜索');
     $$('.clip-dots button').forEach((dot, i) => dot.setAttribute('aria-label', clips[i].title()));
   }
-  window.sceneCatalog = getFile('galaxy-data.json?v=film1', 'json');
+  // Frame Oak House with the garden and gallery on either side of the wrap.
+  window.sceneCatalog = getFile('galaxy-data.json?v=film1', 'json').then(data => {
+    const garden = data.stars.findIndex(item => item.slug === 'tea-garden');
+    if (garden >= 0) data.stars.push(...data.stars.splice(garden, 1));
+    return data;
+  });
   window.sceneCatalog.then(data => {
     scenes = data.stars;
     setupCollection();
@@ -288,10 +430,21 @@
   input.addEventListener('input', filter);
   shelf.addEventListener('scroll', updateShelf, {passive: true});
   new ResizeObserver(updateShelf).observe(shelf);
-  bindArrows($('.shelf-nav'), delta => {
+  function stepShelf(delta) {
     const [first, second] = shelf.children;
-    if (second) shelf.scrollBy({left: (second.offsetLeft - first.offsetLeft) * delta, behavior: reduced.matches ? 'instant' : 'smooth'});
-  });
+    if (!second) return;
+    const step = second.offsetLeft - first.offsetLeft;
+    if (delta > 0 && shelf.scrollLeft + shelf.clientWidth >= shelf.scrollWidth - 2) {
+      shelf.scrollTo({left: 0, behavior: 'instant'});
+      if (!reduced.matches) shelf.animate([{opacity:.45},{opacity:1}], {duration:400});
+    } else {
+      shelf.scrollBy({left: step * delta, behavior: reduced.matches ? 'instant' : 'smooth'});
+    }
+  }
+  const shelfReel = carousel(shelf, $('.shelf-nav'), 5500, () => stepShelf(1), 'scene carousel', '场景轮播');
+  shelf.addEventListener('scroll', shelfReel.reset, {passive: true});
+  shelf.addEventListener('pointerdown', shelfReel.reset, {passive: true});
+  bindArrows($('.shelf-nav'), delta => { shelfReel.reset(); stepShelf(delta); });
 
   // The plan is in metres, with the origin and yaw from the source scene.
   function floorPlan(item) {
@@ -369,38 +522,4 @@
       status.textContent = text('BibTeX selected. Use Copy to save it.', '已选中 BibTeX，请手动复制。');
     }
   });
-
-  // A static, low-cost counterpart to the interactive galaxy below the footer.
-  const sky = $('.sky');
-  const canvas = document.createElement('canvas');
-  sky.append(canvas);
-  function drawSky() {
-    const w = sky.clientWidth, h = sky.clientHeight;
-    const scale = Math.min(devicePixelRatio, 2);
-    canvas.width = w * scale;
-    canvas.height = h * scale;
-    const ctx = canvas.getContext('2d');
-    ctx.scale(scale, scale);
-    let seed = 21;
-    const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-    function point(x, y, r, alpha) {
-      ctx.globalAlpha = alpha;
-      ctx.beginPath();
-      ctx.arc(x, y, r, 0, Math.PI*2);
-      ctx.fill();
-    }
-    ctx.fillStyle = '#cdeaff';
-    for (let i=0; i<w*h/480; i++) point(w*rnd(), h*rnd(), .2+rnd()**4*1.03, .18+rnd()*.76);
-    ctx.translate(w*.5, h*.53);
-    ctx.rotate(-.14);
-    ctx.globalCompositeOperation = 'lighter';
-    for (let i=0; i<20000; i++) {
-      const a = rnd()*Math.PI*2;
-      const t = (rnd()+rnd()+rnd()-1.5);
-      const r = 1 + t*.27;
-      ctx.fillStyle = rnd() < .45 ? '#5bbaff' : '#cedfff';
-      point(r*Math.cos(a)*Math.max(w*.43,320), r*Math.sin(a)*h*.34, .14+rnd()*.89, .06+rnd()*.6);
-    }
-  }
-  new ResizeObserver(drawSky).observe(sky);
 })();

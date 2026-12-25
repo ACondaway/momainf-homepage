@@ -136,7 +136,7 @@ main h2 { font-size: clamp(42px,4.5vw,78px); line-height: 1.04; letter-spacing: 
 .shelf-nav .circle { background: #dedee2 }
 .shelf-nav .circle:hover { background: #d3d3d7 }
 
-/* Citation and the entry into Galaxy */
+/* Citation and footer */
 .research article { margin-top: 40px; padding: clamp(30px,4vw,70px); border-radius: 26px; background: var(--soft) }
 .research h3 { font-size: clamp(26px,2.55vw,42px); font-weight: 590; line-height: 1.13; letter-spacing: -.033em; max-width: 29em; text-wrap: balance }
 .authors { color: var(--muted); margin: 20px 0 30px; font-size: clamp(16px,1.4vw,21px) }
@@ -148,11 +148,7 @@ main h2 { font-size: clamp(42px,4.5vw,78px); line-height: 1.04; letter-spacing: 
 #copy-status { font-size: 15px; margin-top: 10px; color: #246a46 }
 #copy-status:empty { display: none }
 .team { width: min(1050px,100%); margin: 6vw auto 0 }
-.cosmos { position: relative; display: grid; isolation: isolate; justify-items: center; overflow: hidden; align-content: center; gap: 30px; height: clamp(430px,42vw,745px); color: white; background: radial-gradient(ellipse 68% 58% at 51% 52%,#132b41,#060d14 55%,#020407 90%) }
-.sky, .sky canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1 }
-.cosmos h2 { font-size: clamp(38px,6vw,108px); font-weight: 600 }
-.cosmos .button { background: #fff; color: #111 }
-.cosmos .button:hover { background: #dfedf8 }
+
 footer { color: #c4c4c9; background: #020407; padding-bottom: env(safe-area-inset-bottom) }
 footer .wrap { display: flex; gap: 24px; padding: 28px 0; align-items: center; font-size: 14px; border-top: 1px solid #252529 }
 footer .brand { margin-right: auto; color: white; font-size: 19px }
@@ -267,7 +263,7 @@ html[data-lang=zh] :is(.lead,.exhibit h2+p,.stage p) { line-height: 1.6 }
   .research .actions .button { width: 100%; height: 44px }
   .research .link { font-size: 15px }
   .team { margin-top: 46px; width: 110%; max-width: none; margin-left: -5% }
-  .cosmos { height: 360px }
+
   footer .wrap { gap: 15px; font-size: 12px }
   footer .brand { font-size: 16px }
   footer .brand .logo { width: 23px; height: 23px }
@@ -312,3 +308,56 @@ html[data-lang=zh] :is(.lead,.exhibit h2+p,.stage p) { line-height: 1.6 }
   :root { scroll-behavior: auto }
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important }
 }
+
+/* Timed covers, camera angles and featured rooms */
+.shot.leaving { opacity: 1 }
+.shots { align-items: center }
+.reel-toggle, .shots .reel-toggle {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgb(230 230 234 / 78%);
+  color: #262629;
+  transition: background .25s, transform .25s;
+}
+.shots .reel-toggle { margin-left: 4px; background: rgb(0 0 0 / 6%) }
+.reel-toggle:hover, .shots .reel-toggle:hover { background: #dedee2; transform: scale(1.05) }
+.reel-toggle:active, .shots .reel-toggle:active { transform: scale(.96) }
+.reel-toggle svg { width: 100%; height: 100%; fill: currentColor }
+.reel-toggle circle { stroke: currentColor; stroke-width: 1.65; fill: none }
+.reel-toggle .track { opacity: .13 }
+.reel-toggle .elapsed { stroke-dasharray: 1; stroke-dashoffset: 1; stroke-linecap: round }
+.reel-toggle[data-running=true] .play-icon, .reel-toggle[data-running=false] .pause-icon { display: none }
+.exhibit .reel-toggle { position: absolute; bottom: 6%; right: calc(11% + 56px); height: 46px; width: 46px }
+.exhibit img.departing { position: absolute; inset: 0; pointer-events: none; animation: fade-view .5s ease forwards }
+@keyframes fade-view { to { opacity: 0 } }
+.stage p { min-height: var(--story-height) }
+.stage button { position: relative }
+.stage button[aria-expanded=true]::before {
+  content: "";
+  position: absolute;
+  inset: -1px 0 auto;
+  height: 2px;
+  background: var(--blue);
+  transform-origin: left;
+  transform: scaleX(var(--played, 0));
+  transition: transform .25s linear;
+}
+@media (max-width: 1050px) {
+  .exhibit .reel-toggle { right: calc(15% + 56px); bottom: 1% }
+}
+@media (max-width: 760px) {
+  .reel-toggle, .shots .reel-toggle { width: 36px; height: 36px }
+  .shots .reel-toggle { margin-left: 0 }
+  .exhibit .reel-toggle { right: calc(14% + 44px); bottom: 1%; width: 36px; height: 36px }
+}
+@media (prefers-reduced-motion: reduce) {
+  .exhibit img.departing { display: none }
+}
+/* Keep the snap gutter in viewport units even inside a narrower parent. */
+.featured { --gutter: max(7vw, 50vw - 660px) }
+@media (max-width: 1050px) { .featured { --gutter: 5.5vw } }
+@media (max-width: 760px) { .featured { --gutter: 6vw } }

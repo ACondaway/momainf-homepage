@@ -14,13 +14,18 @@
   <link rel="alternate" type="application/x-bibtex" href="citation.bib">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" href="media/d01.webp" as="image" fetchpriority="high">
-  <link rel="stylesheet" href="style.css?v=film1">
-  <link rel="stylesheet" href="galaxy.css?v=film1">
+  <link rel="stylesheet" href="style.css?v=orbit2">
+  <link rel="stylesheet" href="galaxy.css?v=orbit2">
   <script>
-    (function(){var l='en';try{var s=localStorage.getItem('momainf-lang');l=s==='zh'||s==='en'?s:(navigator.language.toLowerCase().startsWith('zh')?'zh':'en');}catch(e){l=navigator.language.toLowerCase().startsWith('zh')?'zh':'en';}document.documentElement.dataset.lang=l;document.documentElement.lang=l==='zh'?'zh-CN':'en';})();
+    (() => {
+      let language = 'en';
+      try { if (localStorage.getItem('momainf-lang') === 'zh') language = 'zh'; } catch {}
+      document.documentElement.dataset.lang = language;
+      document.documentElement.lang = language === 'zh' ? 'zh-CN' : 'en';
+    })();
   </script>
-  <script src="main.js?v=film1" defer></script>
-  <script src="galaxy.js?v=film1" defer></script>
+  <script src="main.js?v=orbit2" defer></script>
+  <script src="galaxy.js?v=orbit2" defer></script>
 </head>
 <body id="top">
   <a class="skip" href="#main"><span lang="en">Skip to content</span><span lang="zh">跳到正文</span></a>
@@ -68,7 +73,7 @@
       <p class="lead"><span lang="en">MoMaInf is a simulation platform for embodied agents. Robots learn in interactive worlds, and what they learn shapes the next world we build.</span><span lang="zh">MoMaInf 是面向具身智能体的仿真平台。机器人在可交互的环境里学习，每一轮评测的结果又会影响下一个环境的设计。</span></p>
       <div class="walkthrough">
         <div class="monitor">
-          <video muted controls playsinline loop preload="none" poster="media/oak.webp" aria-labelledby="step1"></video>
+          <video muted controls playsinline preload="none" poster="media/oak.webp" aria-labelledby="step1"></video>
         </div>
         <div class="stages">
             <div class="stage" data-file="oak">
@@ -133,7 +138,9 @@
     </section>
     <section id="galaxy" class="cosmos" aria-labelledby="galaxy-title">
       <div class="sky" aria-hidden="true"></div>
-      <h2 id="galaxy-title">MoMaInf Galaxy</h2>
+      <h2 id="galaxy-title" aria-label="MoMaInf Galaxy">
+        MoMaInf <span class="signature">Galaxy</span>
+      </h2>
       <button data-open-galaxy class="button"><span lang="en">Enter Galaxy</span><span lang="zh">进入星系</span><svg class="ico arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
     </section>
   </main>
@@ -162,25 +169,11 @@
     </div>
   </dialog>
   <noscript><a href="https://arxiv.org/abs/2612.35350">Project MoMaInf on arXiv</a></noscript>
-  <div id="momainf-galaxy" class="galaxy-root" aria-hidden="true">
-    <div class="galaxy-blur-veil" aria-hidden="true"></div>
-    <canvas class="galaxy-erosion-canvas" aria-hidden="true"></canvas>
-    <canvas class="galaxy-stage-canvas" aria-hidden="true"></canvas>
-    <div class="galaxy-bezel" aria-hidden="true">
-      <span class="gb-corner gb-tl"></span>
-      <span class="gb-corner gb-tr"></span>
-      <span class="gb-corner gb-bl"></span>
-      <span class="gb-corner gb-br"></span>
-      <div class="gb-ruler gb-ruler-top"></div>
-      <div class="gb-ruler gb-ruler-bottom"></div>
-      <div class="gb-ruler gb-ruler-left"><span class="gb-vernier"></span></div>
-      <div class="gb-ruler gb-ruler-right"></div>
-      <div class="gb-scanlines"></div>
-    </div>
-    <canvas class="galaxy-bh-canvas" aria-hidden="true"></canvas>
-    <div class="galaxy-bh-hit" aria-hidden="true"></div>
-    <div class="galaxy-core" tabindex="0" role="region" aria-label="MoMaInf Galaxy">
-      <div class="galaxy-core-lockup">
+
+  <div id="momainf-galaxy" class="galaxy-root" role="dialog" aria-modal="true" aria-label="MoMaInf Galaxy" aria-hidden="true" inert>
+    <div class="sky" aria-hidden="true"></div>
+    <div class="galaxy-top">
+      <div class="galaxy-lockup" aria-label="MoMaInf Galaxy">
         <svg class="galaxy-brand-mark" viewBox="0 0 80 80" fill="none" aria-hidden="true">
           <g class="mark-outer" fill="none" stroke="currentColor" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round">
             <path d="M13 31L35 15L57 31L69 23L47 7L35 15"/>
@@ -211,10 +204,36 @@
           <image href="media/galaxy/handwriting_galaxy.png" x="0" y="0" width="800" height="388" preserveAspectRatio="xMidYMid meet" mask="url(#galaxy-hw-mask)"/>
           <circle class="galaxy-hw-pen" cx="162" cy="146" r="7" fill="#ffffff" opacity="0"/>
         </svg>
-        <span class="galaxy-core-slogan">We Cycle up Worlds, to Make Robots Powerful.</span>
       </div>
+      <button class="galaxy-grid" aria-label="All scenes" data-zh-label="全部场景" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7.3" height="7.3" rx="1.7"/><rect x="13.7" y="3" width="7.3" height="7.3" rx="1.7"/><rect x="3" y="13.7" width="7.3" height="7.3" rx="1.7"/><rect x="13.7" y="13.7" width="7.3" height="7.3" rx="1.7"/></svg>
+        <span lang="en">All scenes</span><span lang="zh">全部场景</span>
+      </button>
+      <button class="galaxy-close" aria-label="Close Galaxy" data-zh-label="退出星系">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
     </div>
-    <div class="galaxy-stars" aria-label="MoMaInf Galaxy"></div>
+    <div class="galaxy-stars" role="group" aria-roledescription="carousel" aria-label="Scenes" data-zh-label="场景"></div>
+    <div class="galaxy-scrub" hidden>
+      <span class="galaxy-index"></span>
+      <div class="galaxy-scale">
+        <div class="galaxy-ticks" aria-hidden="true"></div>
+        <input aria-label="Select a scene" data-zh-label="选择场景" type="range" min="1" value="1">
+      </div>
+      <span class="galaxy-total"></span>
+    </div>
+    <div class="galaxy-nav" hidden>
+      <button class="galaxy-prev" aria-label="Previous scene" data-zh-label="上一个场景">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <button class="galaxy-play" aria-label="Pause" data-zh-label="暂停">
+        <svg class="elapsed" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" pathLength="1"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause-mark" d="M9 6v12M15 6v12"/><path class="play-mark" d="M6.5 4.6Q6.5 3.2 8 4.1l12 7q1.3.9 0 1.8l-12 7Q6.5 20.8 6.5 19Z"/></svg>
+      </button>
+      <button class="galaxy-next" aria-label="Next scene" data-zh-label="下一个场景">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+    </div>
   </div>
 </body>
 </html>

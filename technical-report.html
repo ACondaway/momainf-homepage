@@ -53,7 +53,7 @@
   <link rel="alternate" type="application/pdf" href="https://arxiv.org/pdf/2612.35350">
   <link rel="alternate" type="application/x-bibtex" href="citation.bib">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=film1">
+  <link rel="stylesheet" href="style.css?v=orbit2">
   <style>
     .report-page .nav-inner { display:flex; justify-content:space-between; align-items:center }
     .report-page .lang-toggle { margin-left:auto }
@@ -77,9 +77,14 @@
     }
   </style>
   <script>
-    (function(){var l='en';try{var s=localStorage.getItem('momainf-lang');l=s==='zh'||s==='en'?s:(navigator.language.toLowerCase().startsWith('zh')?'zh':'en');}catch(e){l=navigator.language.toLowerCase().startsWith('zh')?'zh':'en';}document.documentElement.dataset.lang=l;document.documentElement.lang=l==='zh'?'zh-CN':'en';})();
+    (() => {
+      let language = 'en';
+      try { if (localStorage.getItem('momainf-lang') === 'zh') language = 'zh'; } catch {}
+      document.documentElement.dataset.lang = language;
+      document.documentElement.lang = language === 'zh' ? 'zh-CN' : 'en';
+    })();
   </script>
-  <script src="main.js?v=film1" defer></script>
+  <script src="main.js?v=orbit2" defer></script>
 </head>
 <body class="report-page">
   <header class="nav">
