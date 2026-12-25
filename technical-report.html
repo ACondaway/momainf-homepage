@@ -4,51 +4,122 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Project MoMaInf: Towards Scaling and Standardizing Sandbox Infrastructure for Embodied Agents</title>
-  <meta name="description" content="MoMaInf Team presents a platform for creating interactive scenes, transferring demonstrated skills, and evaluating embodied agents in standardized simulation sandboxes.">
+  <meta name="description" content="Read the Project MoMaInf paper on simulation sandboxes for embodied agents, see the full author list, and download the arXiv BibTeX citation.">
   <meta name="citation_title" content="Project MoMaInf: Towards Scaling and Standardizing Sandbox Infrastructure for Embodied Agents">
-  <meta name="citation_author" content="MoMaInf Team">
+  <meta name="citation_author" content="Congsheng Xu">
+  <meta name="citation_author" content="Mingzhe Ye">
+  <meta name="citation_author" content="Xiaoqian Wu">
+  <meta name="citation_author" content="Zhihong Liu">
+  <meta name="citation_author" content="Xiangcheng Liu">
+  <meta name="citation_author" content="Chengrui Wu">
+  <meta name="citation_author" content="Jianbo Zhou">
+  <meta name="citation_author" content="Yaping Li">
+  <meta name="citation_author" content="Yiqing Wang">
+  <meta name="citation_author" content="Haotian He">
+  <meta name="citation_author" content="Yi Yang">
+  <meta name="citation_author" content="Yiyang Chen">
+  <meta name="citation_author" content="Shuai Chen">
+  <meta name="citation_author" content="Ziheng Xi">
+  <meta name="citation_author" content="Jiacheng Li">
+  <meta name="citation_author" content="Wei Xiao">
+  <meta name="citation_author" content="Yiming Chen">
+  <meta name="citation_author" content="Jiachun Jin">
+  <meta name="citation_author" content="Zetong Zhou">
+  <meta name="citation_author" content="Yifan Han">
+  <meta name="citation_author" content="Zhe Shuai">
+  <meta name="citation_author" content="Yitian Liu">
+  <meta name="citation_author" content="Zhaohui Yang">
+  <meta name="citation_author" content="Xinyan Le">
+  <meta name="citation_author" content="Yanming Shao">
+  <meta name="citation_author" content="Junting Chen">
+  <meta name="citation_author" content="Zhongxi Chen">
+  <meta name="citation_author" content="Zhixuan Liang">
+  <meta name="citation_author" content="Qixuan Zhang">
+  <meta name="citation_author" content="Jiawei Wang">
+  <meta name="citation_author" content="Yihong Dong">
+  <meta name="citation_author" content="Haonan Wang">
+  <meta name="citation_author" content="Qi Zhang">
+  <meta name="citation_author" content="Zhisheng Zheng">
+  <meta name="citation_author" content="Wenchao Yue">
+  <meta name="citation_author" content="Yao Mu">
+  <meta name="citation_author" content="Zhijie Deng">
+  <meta name="citation_author" content="Xiaokang Yang">
   <meta name="citation_publication_date" content="2026/12/21">
-  <meta name="citation_technical_report_institution" content="MoMaInf Team">
-  <meta name="citation_technical_report_number" content="MoMaInf-TR-2026-001">
-  <meta name="citation_pdf_url" content="https://acondaway.github.io/momainf-homepage/technical-report.pdf">
+  <meta name="citation_arxiv_id" content="2612.35350">
+  <meta name="citation_doi" content="10.48550/arXiv.2612.35350">
+  <meta name="citation_pdf_url" content="https://arxiv.org/pdf/2612.35350">
+  <meta name="citation_abstract_html_url" content="https://arxiv.org/abs/2612.35350">
   <link rel="canonical" href="https://acondaway.github.io/momainf-homepage/technical-report.html">
-  <link rel="alternate" type="application/pdf" href="technical-report.pdf">
+  <link rel="alternate" type="application/pdf" href="https://arxiv.org/pdf/2612.35350">
   <link rel="alternate" type="application/x-bibtex" href="citation.bib">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=20261221">
-  <script src="main.js?v=20261220" defer></script>
+  <link rel="stylesheet" href="style.css?v=film1">
+  <style>
+    .report-page .nav-inner { display:flex; justify-content:space-between; align-items:center }
+    .report-page .lang-toggle { margin-left:auto }
+    .paper { max-width:49rem; margin-inline:auto; padding-block:clamp(2.5rem,6vw,5.5rem) 6rem }
+    .paper h1 { font-size:clamp(1.9rem,4.2vw,3.35rem); letter-spacing:-.045em; line-height:1.08; font-weight:650; margin:1rem 0 1.4rem; text-wrap:balance }
+    .paper h2 { margin:0 0 1.1rem; font-size:1.65rem; font-weight:610; letter-spacing:-.025em }
+    .paper a:not(.button) { color:#0066c0; text-decoration:none }
+    .paper a:not(.button):hover { text-decoration:underline; text-underline-offset:.15em }
+    .paper-meta { display:flex; align-items:baseline; flex-wrap:wrap; gap:.5rem 1.2rem; font-size:.92rem; color:#626269 }
+    .paper summary { width:fit-content; max-width:100%; cursor:pointer; font-weight:500; font-size:1rem; padding-block:.4rem; outline-offset:4px }
+    .paper details { margin:0 0 1.7rem }
+    .paper details p { font-size:.97rem; color:#49494d; line-height:1.8; margin:.5rem 0 }
+    .paper-actions { display:flex; align-items:center; flex-wrap:wrap; gap:1.2rem 1.6rem; font-size:.98rem }
+    .paper section { border-top:1px solid #dedee2; margin-top:2.5rem; padding-top:2.3rem }
+    .paper section p { color:#38383d; font-size:1.1rem; line-height:1.65; margin:0 0 1.2rem; text-wrap:pretty }
+    .paper section [lang="zh"] p { line-height:1.85 }
+    @media (max-width:600px) {
+      .paper { width:89% }
+      .paper-actions { gap:1.1rem }
+      .paper section p { font-size:1rem }
+    }
+  </style>
+  <script>
+    (function(){var l='en';try{var s=localStorage.getItem('momainf-lang');l=s==='zh'||s==='en'?s:(navigator.language.toLowerCase().startsWith('zh')?'zh':'en');}catch(e){l=navigator.language.toLowerCase().startsWith('zh')?'zh':'en';}document.documentElement.dataset.lang=l;document.documentElement.lang=l==='zh'?'zh-CN':'en';})();
+  </script>
+  <script src="main.js?v=film1" defer></script>
 </head>
 <body class="report-page">
   <header class="nav">
     <div class="nav-inner">
-      <a class="brand" href="./"><img class="logo" src="favicon.svg" alt="">MoMaInf</a>
-      <button class="lang-toggle" type="button" aria-label="Switch to Chinese" data-zh-label="切换到英文">
-        <span data-l="en">EN</span><span class="lang-divider" aria-hidden="true"></span><span data-l="zh">中文</span>
-      </button>
+      <a class="brand" href="./" aria-label="MoMaInf"><svg class="logo" viewBox="0 0 80 80" fill="none" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round"><path d="M13 31L35 15L57 31L69 23L47 7L35 15"/><path d="M69 23V57L57 65"/></g><g transform="translate(3 16)"><g fill="none" stroke="currentColor" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 49V15L27 32V40"/><path d="M54 49V15L37 32V40"/></g></g></svg>MoMaInf</a>
+      <button class="lang-toggle" type="button"><span lang="en">中文</span><span lang="zh">EN</span></button>
     </div>
   </header>
-  <main class="container report">
+  <main class="wrap paper">
     <article>
       <header>
-        <p class="kicker"><span lang="en">Technical report · Preview</span><span lang="zh">技术报告 · 预览版</span></p>
+        <div class="paper-meta">
+          <a href="https://arxiv.org/abs/2612.35350">arXiv:2612.35350</a>
+          <time datetime="2026-12-21"><span lang="en">December 21, 2026</span><span lang="zh">2026 年 12 月 21 日</span></time>
+        </div>
         <h1 lang="en-US">Project MoMaInf: Towards Scaling and Standardizing Sandbox Infrastructure for Embodied Agents</h1>
-        <p class="report-author">MoMaInf Team</p>
-        <p class="report-details"><time datetime="2026-12-21"><span lang="en">December 21, 2026</span><span lang="zh">2026 年 12 月 21 日</span></time> · MoMaInf-TR-2026-001</p>
-        <div class="cta">
-          <a class="btn primary" href="technical-report.pdf"><span lang="en">Read PDF</span><span lang="zh">阅读 PDF</span></a>
-          <span class="report-details"><span lang="en">38 pages · 40 MB</span><span lang="zh">38 页 · 40 MB</span></span>
-          <a class="text-link" href="citation.bib" download><span lang="en">Download BibTeX</span><span lang="zh">下载 BibTeX</span></a>
+        <details>
+          <summary><span lang="en">Congsheng Xu and 37 other authors</span><span lang="zh">Congsheng Xu 等 38 位作者</span></summary>
+          <p lang="en-US">Congsheng&nbsp;Xu, Mingzhe&nbsp;Ye, Xiaoqian&nbsp;Wu, Zhihong&nbsp;Liu, Xiangcheng&nbsp;Liu, Chengrui&nbsp;Wu, Jianbo&nbsp;Zhou, Yaping&nbsp;Li, Yiqing&nbsp;Wang, Haotian&nbsp;He, Yi&nbsp;Yang, Yiyang&nbsp;Chen, Shuai&nbsp;Chen, Ziheng&nbsp;Xi, Jiacheng&nbsp;Li, Wei&nbsp;Xiao, Yiming&nbsp;Chen, Jiachun&nbsp;Jin, Zetong&nbsp;Zhou, Yifan&nbsp;Han, Zhe&nbsp;Shuai, Yitian&nbsp;Liu, Zhaohui&nbsp;Yang, Xinyan&nbsp;Le, Yanming&nbsp;Shao, Junting&nbsp;Chen, Zhongxi&nbsp;Chen, Zhixuan&nbsp;Liang, Qixuan&nbsp;Zhang, Jiawei&nbsp;Wang, Yihong&nbsp;Dong, Haonan&nbsp;Wang, Qi&nbsp;Zhang, Zhisheng&nbsp;Zheng, Wenchao&nbsp;Yue, Yao&nbsp;Mu, Zhijie&nbsp;Deng, Xiaokang&nbsp;Yang</p>
+        </details>
+        <div class="paper-actions">
+          <a class="button" href="https://arxiv.org/pdf/2612.35350"><span lang="en">Read PDF</span><span lang="zh">阅读 PDF</span></a>
+          <a href="./#citation"><span lang="en">Cite this paper</span><span lang="zh">引用论文</span></a>
+          <a href="citation.bib" download><span lang="en">Download BibTeX</span><span lang="zh">下载 BibTeX</span></a>
         </div>
       </header>
       <section aria-labelledby="abstract-title">
-        <h2 id="abstract-title"><span lang="en">Abstract</span><span lang="zh">英文摘要</span></h2>
-        <div class="report-abstract" lang="en-US">
-          <p>Advances in foundation models suggest that embodied agents can move beyond tabletop manipulation to reason and act across entire scenes. Realizing this potential requires infrastructure that supports large-scale interaction with diverse environments and consistent evaluation across them. We present MoMaInf, a platform for building and running standardized simulation sandboxes for embodied agents.</p>
-          <p>MoMaInf generates interactive scenes, transfers demonstrated skills across layouts, and automatically builds benchmarks from the interactions each scene supports. To increase throughput, sandboxes run independent physics simulations in parallel while sharing rendering resources. Shared specifications define what agents can observe, how they can act, and which physical events mark progress and success. We use these same events to annotate demonstrations, assign rewards, and evaluate policies.</p>
-          <p>Two nested feedback loops connect policy learning with environment design. The inner loop supports <em>agent-level self-improvement</em> by alternating between autonomous interaction and reinforcement learning updates under fixed task definitions. For <em>system-level self-improvement</em>, we propose an outer loop that holds the policy fixed and uses a shared rubric to identify capability gaps that recur across tasks. The system would generate scenes and tasks that target these gaps, then use gains on held-out tasks to refine how it selects the next round of training experiences.</p>
+        <h2 id="abstract-title"><span lang="en">Paper summary</span><span lang="zh">论文概要</span></h2>
+        <div lang="en">
+          <p>How can a robot use a skill it learned at a tabletop in an unfamiliar room? MoMaInf gives researchers a way to build interactive environments, transfer skills from demonstrations to new layouts, and turn the interactions each scene supports into benchmarks.</p>
+          <p>Each sandbox simulates its own physics while sharing rendering resources with others. Across these environments, the same physical events define task progress, label demonstrations, determine rewards, and measure how well a policy performs.</p>
+          <p>Two feedback loops operate at different scales. Within a fixed set of tasks, the agent alternates between practice and reinforcement learning. In the proposed outer loop, researchers hold the policy fixed and apply a common rubric across tasks and scenes. Recurring gaps in the agent’s capabilities guide the design of the next set of environments and tasks.</p>
         </div>
+        <div lang="zh">
+          <p>机器人如何把在桌面上学到的技能用到陌生的房间里？MoMaInf 让研究者能够构建可交互的环境，将示范中的技能迁移到新布局，并根据场景支持的交互自动生成评测任务。</p>
+          <p>每个沙盒独立运行物理仿真，同时共享渲染资源。研究者用同一组物理事件判定任务进度、标注示范、计算奖励和评估策略，使训练与评测采用一致的标准。</p>
+          <p>两个反馈循环分别作用于智能体与系统。内循环固定任务，让智能体在自主交互与强化学习之间交替迭代。论文提出的外循环则固定策略，依据统一的评估准则比较智能体在不同场景和任务中的表现，找出反复出现的能力短板，指导下一轮场景与任务设计。</p>
+        </div>
+        <a href="https://arxiv.org/abs/2612.35350"><span lang="en">Read the full abstract on arXiv</span><span lang="zh">前往 arXiv 阅读完整摘要</span> <span aria-hidden="true">↗</span></a>
       </section>
-      <a class="text-link" href="./#citation"><span lang="en">View and copy BibTeX</span><span lang="zh">查看并复制 BibTeX</span></a>
     </article>
   </main>
 </body>

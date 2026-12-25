@@ -6,8 +6,8 @@
  *   - Wider, flatter relativistic tilted Black Hole along the lower horizon (WebGL Schwarzschild geodesic shader + 2D fallback)
  *   - Larger centered original white MoMaInf logo + stroke-ordered handwritten "galaxy" (replays every hover) + larger light-grey slogan:
  *       resting = event-horizon light-devouring flicker; hovered = calm natural breathing + full stroke write animation
- *   - All 61 scenes orbiting in 3D above the Black Hole across 3 concentric tilted rings;
- *       hovering pauses only that scene into a large retro LCD green close-up while the other 60 keep revolving,
+ *   - SceneSpec previews orbiting in 3D above the Black Hole across 3 concentric tilted rings;
+ *       hovering pauses one scene in a large retro LCD green close-up while the others keep revolving,
  *       unhovering executes a smooth coordinated 3D orbital rendezvous back into formation.
  */
 (() => {
@@ -25,13 +25,37 @@
   const coreEl = root.querySelector('.galaxy-core');
   const hwStrokes = [...root.querySelectorAll('.hw-stroke')];
   const hwPen = root.querySelector('.galaxy-hw-pen');
-  const lightbox = document.querySelector('.lightbox');
 
   if (!blurVeil || !erosionCanvas || !stageCanvas || !bhCanvas || !starsLayer || !coreEl) return;
 
   const erosionCtx = erosionCanvas.getContext('2d', { alpha: true });
   const stageCtx = stageCanvas.getContext('2d', { alpha: true });
   if (!erosionCtx || !stageCtx) return;
+
+  const label = (en, zh) => document.documentElement.dataset.lang === 'zh' ? zh : en;
+  root.setAttribute('role', 'dialog');
+  root.setAttribute('aria-label', 'MoMaInf Galaxy');
+  root.setAttribute('aria-modal', 'true');
+  coreEl.setAttribute('role', 'button');
+  coreEl.tabIndex = -1;
+  starsLayer.inert = true;
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.className = 'galaxy-close';
+  close.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+  root.prepend(close);
+  const nav = document.createElement('div');
+  const inspectIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>';
+  nav.className = 'galaxy-nav';
+  nav.hidden = true;
+  nav.innerHTML = `
+    <button type="button" class="galaxy-prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button type="button" class="galaxy-inspect" aria-haspopup="dialog"><span aria-live="polite"></span>${inspectIcon}</button>
+    <button type="button" class="galaxy-next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`;
+  root.append(nav);
+  const [prev, inspect, next] = nav.querySelectorAll('button');
+  const sceneLabel = inspect.querySelector('span');
+  let opener = null;
 
   const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   let reducedMotion = reducedMotionQuery.matches;
@@ -67,6 +91,7 @@
   let isSubmerged = false;
   let isStarsReady = false;
   let assetsInitialized = false;
+  let catalogRequested = false;
 
   // Anti-accidental overscroll guard at footer
   let atBottomSince = 0;
@@ -80,7 +105,8 @@
   let pointerY = 0.5;
   let smoothPtrX = 0.5;
   let smoothPtrY = 0.5;
-  let hoverSources = 0; // bitmask: 1 = core lockup, 2 = black hole hit zone, 4 = focus/pin
+  let hoverSources = 0; // 1 = logo, 2 = black hole, 4 = focus/pin, 8 = initial reveal
+  let revealTimer = 0;
   let bhTargetHover = 0;
   let bhHover = 0;
 
@@ -578,10 +604,10 @@
     const fastB = Math.sin(t * 41.3 + t * 0.4);
     const burstGate = smoothstep(0.35, 0.92, Math.sin(t * 2.15 + Math.cos(t * 0.85) * 1.6));
     const strobeDip = burstGate * (fastA * 0.24 + (fastB > 0.72 ? -0.26 : fastB < -0.78 ? 0.14 : 0));
-    const restAlpha = clamp(0.34 + slowWave * 0.26 + strobeDip, 0.11, 0.74);
+    const restAlpha = clamp(0.68 + slowWave * 0.18 + strobeDip * 0.5, 0.54, 0.90);
 
-    const eatWave = 68 + Math.sin(t * 1.25) * 13 + strobeDip * 24;
-    const restEatPct = clamp(eatWave, 46, 90);
+    const eatWave = 110 + Math.sin(t * 1.25) * 9 + strobeDip * 16;
+    const restEatPct = clamp(eatWave, 96, 125);
     const restPullPx = (1 - restAlpha) * 7.0;
     const restBlurPx = clamp((0.52 - restAlpha) * 3.5, 0, 2.0);
     const restGlow = 0.14 + slowWave * 0.14;
@@ -697,21 +723,34 @@
   }
 
   // =========================================================================
-  // 4. 3D Galaxy Orbiting ABOVE the Lower Flatter Black Hole (All 61 Scenes!)
+  // 4. 3D Galaxy Orbiting Above the Black Hole
   // =========================================================================
   function getRingConfig(ringIdx) {
     // Entire 3D galaxy revolves cleanly ABOVE the lower flatter Black Hole (BH at 84% vh,
     // galaxy centered at ~51.5% vh spanning ~35%..68% vh — unobstructed Black Hole arch below & Brand above!)
     const galCy = vh * 0.515;
+    const galCx = vw * 0.5 - Math.min(vw * .05, 46);
     const compact = vw < 860;
     const maxOuterRx = Math.max(220, vw * 0.5 - 125);
 
+    if (vw < 640) {
+      // Spread rings vertically in portrait and keep their anchors in reach.
+      const radius = [0.20, 0.3, 0.397][ringIdx];
+      return {
+        cx: galCx, cy: galCy, rx: vw * radius,
+        rz: Math.min(vh * 0.33, vw * 0.68) * radius / 0.397,
+        inclination: 0.50, roll: [0.055, -0.04, 0.027][ringIdx],
+        omega: [0.132, 0.096, 0.070][ringIdx],
+        baseScale: clamp(vw / 3750, 0.092, 0.145),
+      };
+    }
+
     if (ringIdx === 0) {
       return {
-        cx: vw * 0.5,
+        cx: galCx,
         cy: galCy + vh * 0.012,
         rx: clamp(vw * (compact ? 0.24 : 0.23), 150, maxOuterRx * 0.56),
-        rz: clamp(vw * (compact ? 0.20 : 0.20), 130, 320),
+        rz: Math.min(vw * .20, vh * .29, 320),
         inclination: 0.24,
         roll: 0.038,
         omega: 0.132,
@@ -720,10 +759,10 @@
     }
     if (ringIdx === 1) {
       return {
-        cx: vw * 0.5,
+        cx: galCx,
         cy: galCy,
         rx: clamp(vw * (compact ? 0.34 : 0.33), 200, maxOuterRx * 0.80),
-        rz: clamp(vw * (compact ? 0.29 : 0.28), 175, 430),
+        rz: Math.min(vw * (compact ? .29 : .28), vh * .405, 430),
         inclination: 0.28,
         roll: -0.032,
         omega: 0.096,
@@ -731,10 +770,10 @@
       };
     }
     return {
-      cx: vw * 0.5,
+      cx: galCx,
       cy: galCy - vh * 0.008,
-      rx: clamp(vw * (compact ? 0.42 : 0.42), 230, maxOuterRx),
-      rz: clamp(vw * (compact ? 0.36 : 0.36), 205, 520),
+      rx: clamp(vw * 0.42, 230, maxOuterRx),
+      rz: Math.min(vw * .36, vh * .505, 520),
       inclination: 0.31,
       roll: 0.024,
       omega: 0.070,
@@ -1137,24 +1176,29 @@
   // =========================================================================
   // 6. Per-Star 3D Orbital Engine: Hover Pause + Big LCD Close-Up + Coordinated Return
   // =========================================================================
+  function holdScale() {
+    return Math.min(1.06, (vw - 60) / 356, (vh - 108) / 324);
+  }
+
   function computeSafeHoldPosition(curX, curY, side) {
-    // 356px * 1.06 = ~378px wide close-up plate; keep 100% inside viewport cleanly!
-    const fullW = 356 * 1.06 + 28;
-    const halfH = (324 * 1.06) * 0.5;
-    const margin = 24;
-    let hx = curX;
-    let hy = clamp(curY, margin + halfH, vh - margin - halfH);
+    const fullW = 356 * holdScale() + 20;
+    const halfH = (324 * holdScale()) * 0.5;
+    const margin = 12;
+    const hy = clamp(curY, margin + halfH, vh - 76 - halfH);
+    // On a short landscape screen the card can reach the close button.
+    const rightInset = hy < halfH + 82 && vw > fullW + 120 ? 82 : margin;
+    let hx;
     if (side === 'right') {
-      hx = clamp(curX, margin + 16, vw - margin - fullW);
+      hx = clamp(curX, margin + 16, vw - rightInset - fullW);
     } else {
-      hx = clamp(curX, margin + fullW, vw - margin - 16);
+      hx = clamp(curX, margin + fullW, vw - rightInset - 16);
     }
     return { x: hx, y: hy };
   }
 
   function enterStarHover(idx) {
     const st = starStates[idx];
-    if (!st || !isStarsReady) return;
+    if (!st || !isStarsReady || st.mode === 'hovered') return;
 
     for (let i = 0; i < starStates.length; i++) {
       if (i !== idx && starStates[i].mode === 'hovered') {
@@ -1211,7 +1255,7 @@
       }
     }
 
-    const smoothK = 1 - Math.exp(-9.5 * dt);
+    const smoothK = reducedMotion ? 1 : 1 - Math.exp(-9.5 * dt);
 
     for (let i = 0; i < starStates.length; i++) {
       const st = starStates[i];
@@ -1234,12 +1278,12 @@
         st.curY = lerp(st.curY, st.holdY, smoothK);
         st.curZ = lerp(st.curZ, 600, smoothK);
         st.hoverBlend = lerp(st.hoverBlend, 1, smoothK);
-        st.curScale = lerp(st.curScale, 1.06, smoothK);
+        st.curScale = lerp(st.curScale, holdScale(), smoothK);
         st.curRotY = lerp(st.curRotY, 0, smoothK);
         st.curOpacity = lerp(st.curOpacity, 1.0, smoothK);
       } else if (st.mode === 'returning') {
         st.retElapsed += dt;
-        const u = clamp(st.retElapsed / st.retDuration, 0, 1);
+        const u = reducedMotion ? 1 : clamp(st.retElapsed / st.retDuration, 0, 1);
         st.retU = u;
         const e = easeInOutCubic(u);
 
@@ -1296,6 +1340,63 @@
     }
   }
 
+  function updateSelection() {
+    const pinned = starStates.find(st => st.pinned);
+    sceneLabel.textContent = pinned
+      ? label(pinned.item.name, pinned.item.nameZh || pinned.item.name)
+      : label(`Explore ${starStates.length} scenes`, `探索 ${starStates.length} 个场景`);
+    for (const st of starStates) {
+      st.anchor.tabIndex = st === (pinned || starStates[0]) ? 0 : -1;
+    }
+  }
+
+  function refreshLabels() {
+    close.setAttribute('aria-label', label('Close Galaxy', '关闭星系'));
+    prev.setAttribute('aria-label', label('Previous scene', '上一场景'));
+    next.setAttribute('aria-label', label('Next scene', '下一场景'));
+    for (const { anchor, item, title, count } of starStates) {
+      const name = label(item.name, item.nameZh || item.name);
+      anchor.setAttribute('aria-label', name);
+      title.textContent = name;
+      if (Number.isFinite(item.objects)) {
+        count.textContent = label(`${item.objects} ${item.objects === 1 ? 'object' : 'objects'}`, `${item.objects} 个物体`);
+      }
+    }
+    updateSelection();
+  }
+
+  function selectStar(st) {
+    for (const other of starStates) {
+      if (other.pinned && other !== st) leaveStarHover(other.idx);
+      other.pinned = other === st;
+    }
+    if (st) enterStarHover(st.idx);
+    updateSelection();
+  }
+
+  function stepScene(direction, viaKeyboard = false) {
+    if (!isStarsReady || !starStates.length) return;
+    const active = starStates.find(st => st.pinned || st.anchor === document.activeElement);
+    const count = starStates.length;
+    const idx = active ? (active.idx + direction + count) % count : direction > 0 ? 0 : count - 1;
+    const st = starStates[idx];
+    selectStar(st);
+    if (viaKeyboard || starsLayer.contains(document.activeElement)) st.anchor.focus({ preventScroll: true });
+  }
+
+  function inspectStar(st) {
+    if (!st || !isStarsReady) return;
+    selectStar(st);
+    document.dispatchEvent(new CustomEvent('momainf:inspect', { detail: st.item }));
+  }
+
+  document.addEventListener('momainf:language', refreshLabels);
+  refreshLabels();
+  nav.addEventListener('click', e => e.stopPropagation());
+  prev.addEventListener('click', () => stepScene(-1));
+  next.addEventListener('click', () => stepScene(1));
+  inspect.addEventListener('click', () => inspectStar(starStates.find(st => st.pinned) || starStates[0]));
+
   function renderStarDOM() {
     starsLayer.replaceChildren();
     starStates = starData.map((item, idx) => {
@@ -1306,7 +1407,7 @@
       const anchor = document.createElement('button');
       anchor.type = 'button';
       anchor.className = 'star-anchor';
-      anchor.setAttribute('aria-label', `${item.code} ${item.name}`);
+      anchor.setAttribute('aria-haspopup', 'dialog');
       anchor.innerHTML = '<span class="star-reticle" aria-hidden="true"></span><span class="star-core" aria-hidden="true"></span>';
 
       const tether = document.createElement('span');
@@ -1315,6 +1416,7 @@
 
       const plate = document.createElement('div');
       plate.className = 'star-plate';
+      plate.setAttribute('aria-hidden', 'true');
 
       const thumb = document.createElement('div');
       thumb.className = 'star-thumb';
@@ -1329,19 +1431,14 @@
 
       const plaque = document.createElement('div');
       plaque.className = 'star-plaque';
-      plaque.innerHTML =
-        `<div class="plaque-meta">` +
-          `<span class="plaque-code"><span class="plaque-led" aria-hidden="true"></span>${item.code} · ${item.greek || '★'}</span>` +
-          `<span>${item.coords}</span>` +
-        `</div>` +
-        `<div class="plaque-name">` +
-          `<span lang="en">${item.name}</span>` +
-          `<span lang="zh">${item.nameZh || item.name}</span>` +
-        `</div>` +
-        `<div class="plaque-foot">` +
-          `<span>${item.contributor}</span>` +
-          `<span class="plaque-star-tag">★</span>` +
-        `</div>`;
+      plaque.innerHTML = `
+        <div class="plaque-meta">
+          <span class="plaque-code"><span class="plaque-led"></span>SceneSpec</span>
+          <span class="plaque-count"></span>
+        </div>
+        <div class="plaque-name"></div>
+        <div class="plaque-foot"><span class="plaque-id"></span>${inspectIcon}</div>`;
+      plaque.querySelector('.plaque-id').textContent = item.specId || item.code;
 
       plate.append(thumb, plaque);
       node.append(anchor, tether, plate);
@@ -1355,6 +1452,9 @@
       const state = {
         idx,
         item,
+        anchor,
+        title: plaque.querySelector('.plaque-name'),
+        count: plaque.querySelector('.plaque-count'),
         el: node,
         plateEl: plate,
         ring,
@@ -1386,7 +1486,7 @@
       };
 
       node.addEventListener('pointerenter', (e) => {
-        if (e.pointerType === 'touch') return;
+        if (e.pointerType === 'touch' || starStates.some(st => st.pinned)) return;
         enterStarHover(idx);
       });
       node.addEventListener('pointerleave', (e) => {
@@ -1396,16 +1496,13 @@
       });
       node.addEventListener('click', (e) => {
         e.stopPropagation();
-        if (state.pinned) {
-          state.pinned = false;
-          leaveStarHover(idx);
-        } else {
-          for (let k = 0; k < starStates.length; k++) starStates[k].pinned = false;
-          state.pinned = true;
-          enterStarHover(idx);
-        }
+        // Click a point to hold its card, a card to open the matching SceneSpec.
+        if (plate.contains(e.target) || state.pinned || e.detail === 0) inspectStar(state);
+        else selectStar(state);
       });
-      anchor.addEventListener('focus', () => enterStarHover(idx));
+      anchor.addEventListener('focus', () => {
+        if (anchor.matches(':focus-visible')) selectStar(state);
+      });
       anchor.addEventListener('blur', () => {
         if (!state.pinned) leaveStarHover(idx);
       });
@@ -1413,6 +1510,8 @@
       starsLayer.appendChild(node);
       return state;
     });
+    refreshLabels();
+    nav.hidden = !isStarsReady || !starStates.length;
   }
 
   // Synchronized hover handler across BOTH top Logo lockup AND lower Black Hole hit-zone
@@ -1448,6 +1547,12 @@
       resizeBlackHoleCanvas();
       buildParticles();
       refreshSnow();
+      for (const st of starStates) {
+        if (st.mode !== 'hovered') continue;
+        const hold = computeSafeHoldPosition(st.curX, st.curY, st.side);
+        st.holdX = hold.x;
+        st.holdY = hold.y;
+      }
     }
   }
 
@@ -1465,6 +1570,11 @@
   // =========================================================================
   function tick(nowTs) {
     rafId = 0;
+    const dialog = isActive && document.querySelector('dialog[open]');
+    if (dialog) {
+      dialog.addEventListener('close', kickLoop, { once: true });
+      return;
+    }
     const dt = lastFrameTs ? Math.min(0.05, (nowTs - lastFrameTs) / 1000) : 0.016;
     lastFrameTs = nowTs;
     const timeSec = nowTs * 0.001;
@@ -1482,8 +1592,12 @@
       currentDepth = 0;
       if (isActive) {
         isActive = false;
+        clearTimeout(revealTimer);
         isSubmerged = false;
         isStarsReady = false;
+        starsLayer.inert = true;
+        nav.hidden = true;
+        coreEl.tabIndex = -1;
         hoverSources = 0;
         bhTargetHover = 0;
         bhHover = 0;
@@ -1495,6 +1609,10 @@
           starStates[i].el.classList.remove('is-hovered');
           starStates[i].el.style.opacity = '0';
         }
+        document.documentElement.classList.remove('galaxy-open');
+        if (opener?.isConnected && opener !== document.body) opener.focus({ preventScroll: true });
+        else if (root.contains(document.activeElement)) document.activeElement.blur();
+        opener = null;
         root.classList.remove('is-active', 'is-submerged', 'is-interactive', 'is-stars-ready');
         root.setAttribute('aria-hidden', 'true');
         stageCtx.clearRect(0, 0, vw, vh);
@@ -1507,8 +1625,17 @@
     if (!isActive) {
       ensureInitialized();
       isActive = true;
+      opener = opener || document.activeElement;
+      document.documentElement.classList.add('galaxy-open');
       root.classList.add('is-active');
       root.setAttribute('aria-hidden', 'false');
+      close.focus({ preventScroll: true });
+    }
+
+    // A small incidental overscroll at the footer shouldn't fetch the scene images.
+    if (!catalogRequested && targetDepth > STAGE_MASK_END * .5) {
+      catalogRequested = true;
+      loadCatalog();
     }
 
     // Stage 1: Organic feathered black blur erosion
@@ -1557,7 +1684,17 @@
       if (readyNow !== isStarsReady) {
         isStarsReady = readyNow;
         root.classList.toggle('is-stars-ready', isStarsReady);
-        if (!isStarsReady) {
+        starsLayer.inert = !isStarsReady;
+        coreEl.tabIndex = isStarsReady ? 0 : -1;
+        nav.hidden = !isStarsReady || !starStates.length;
+        updateSelection();
+        clearTimeout(revealTimer);
+        if (isStarsReady) {
+          // Also introduce the handwriting on touch devices, where there is no hover.
+          setHoverBit(8, true);
+          if (!reducedMotion) revealTimer = setTimeout(() => setHoverBit(8, false), 3900);
+        } else {
+          close.focus({ preventScroll: true });
           hoverSources = 0;
           bhTargetHover = 0;
           coreEl.classList.remove('is-hovered');
@@ -1577,10 +1714,14 @@
       if (isStarsReady) {
         isStarsReady = false;
         root.classList.remove('is-stars-ready');
+        close.focus({ preventScroll: true });
+        starsLayer.inert = true;
+        coreEl.tabIndex = -1;
+        nav.hidden = true;
       }
     }
 
-    rafId = window.requestAnimationFrame(tick);
+    if (!rafId) rafId = window.requestAnimationFrame(tick);
   }
 
   function kickLoop() {
@@ -1629,11 +1770,28 @@
   }
 
   function dialogOpen() {
-    return Boolean(lightbox && lightbox.open);
+    return Boolean(document.querySelector('dialog[open]'));
   }
 
+  function dismiss() {
+    targetDepth = 0;
+    currentDepth = 0;
+    kickLoop();
+  }
+
+  close.addEventListener('click', dismiss);
+  document.addEventListener('click', e => {
+    const trigger = e.target.closest('[data-open-galaxy]');
+    if (!trigger || dialogOpen()) return;
+    e.preventDefault();
+    opener = trigger;
+    ensureInitialized();
+    targetDepth = 1;
+    kickLoop();
+  });
+
   window.addEventListener('wheel', (e) => {
-    if (dialogOpen()) return;
+    if (e.defaultPrevented || dialogOpen()) return;
     let dy = e.deltaY;
     if (e.deltaMode === 1) dy *= 24;
     else if (e.deltaMode === 2) dy *= window.innerHeight;
@@ -1684,28 +1842,42 @@
   window.addEventListener('touchend', () => { touchPulling = false; }, { passive: true });
 
   window.addEventListener('keydown', (e) => {
-    if (dialogOpen()) return;
+    if (e.defaultPrevented || dialogOpen()) return;
     const tag = document.activeElement?.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
 
-    if (e.key === 'Escape' && (targetDepth > 0 || currentDepth > 0.0005)) {
-      e.preventDefault();
-      targetDepth = 0;
-      kickLoop();
-      return;
-    }
-
     if (targetDepth > 0 || currentDepth > 0.0005) {
+      if (e.key === 'Escape' || e.key === 'Home') {
+        e.preventDefault();
+        dismiss();
+        return;
+      }
+      if (e.key === 'Tab') {
+        const last = !nav.hidden ? next : isStarsReady ? coreEl : close;
+        if (!root.contains(document.activeElement) ||
+            document.activeElement === (e.shiftKey ? close : last)) {
+          e.preventDefault();
+          (e.shiftKey ? last : close).focus({ preventScroll: true });
+        }
+        return;
+      }
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        stepScene(e.key === 'ArrowLeft' ? -1 : 1, true);
+        return;
+      }
+      if ((e.key === 'Enter' || e.key === ' ') && document.activeElement === coreEl) {
+        e.preventDefault();
+        startHandwritingReplay();
+        return;
+      }
+      if (e.key === ' ' && tag === 'BUTTON') return;
       if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') {
         e.preventDefault();
         applyPullDelta(e.key === 'ArrowDown' ? 140 : 380);
       } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
         e.preventDefault();
         applyPullDelta(e.key === 'ArrowUp' ? -140 : -380);
-      } else if (e.key === 'Home') {
-        e.preventDefault();
-        targetDepth = 0;
-        kickLoop();
       }
       return;
     }
@@ -1721,14 +1893,7 @@
     pointerY = clamp(e.clientY / (vh || 1), 0, 1);
   }, { passive: true });
 
-  root.addEventListener('click', () => {
-    for (let i = 0; i < starStates.length; i++) {
-      if (starStates[i].pinned) {
-        starStates[i].pinned = false;
-        leaveStarHover(i);
-      }
-    }
-  });
+  root.addEventListener('click', () => selectStar(null));
 
   // Top Logo + Handwriting + Slogan hover listeners
   coreEl.addEventListener('pointerenter', (e) => {
@@ -1743,8 +1908,8 @@
   coreEl.addEventListener('blur', () => setHoverBit(4, false));
   coreEl.addEventListener('click', (e) => {
     e.stopPropagation();
-    const pinned = (hoverSources & 4) !== 0;
-    setHoverBit(4, !pinned);
+    if (hoverSources) startHandwritingReplay();
+    else setHoverBit(4, true);
   });
 
   // Lower Black Hole hover listeners (triggers the exact same complete reveal + handwriting replay!)
@@ -1773,18 +1938,22 @@
   }, { passive: true });
 
   function loadCatalog() {
-    fetch('galaxy-data.json?v=20261211c')
-      .then((res) => (res.ok ? res.json() : null))
+    const catalog = window.sceneCatalog || fetch('galaxy-data.json').then(res => res.json());
+    catalog
       .then((payload) => {
-        if (!payload || !Array.isArray(payload.stars)) return;
+        if (!payload || !Array.isArray(payload.stars) || !payload.stars.length) throw new Error('Missing scenes');
         starData = payload.stars;
         renderStarDOM();
-        if (assetsInitialized) buildParticles();
+        buildParticles();
       })
-      .catch(() => {});
+      .catch(() => {
+        const status = document.createElement('p');
+        status.className = 'galaxy-unavailable';
+        status.setAttribute('role', 'status');
+        status.textContent = label('Scene previews unavailable.', '暂时无法载入场景预览。');
+        root.append(status);
+      });
   }
-
-  loadCatalog();
 
   // Invisible programmatic inspection hook
   window.__momainfGalaxy = {

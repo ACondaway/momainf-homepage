@@ -1,567 +1,406 @@
-/* Shared page behavior. Native scrolling and dialogs keep interaction interruptible. */
 (() => {
   'use strict';
-  const root = document.documentElement;
-  const all = (selector) => [...document.querySelectorAll(selector)];
-  let lang = root.dataset.lang === 'zh' ? 'zh' : 'en';
-  const localized = (en, zh) => lang === 'zh' ? zh : en;
-  function applyLanguage() {
-    root.dataset.lang = lang;
-    root.lang = lang === 'zh' ? 'zh-CN' : 'en';
-    const title = document.body.dataset[lang === 'zh' ? 'pageTitleZh' : 'pageTitleEn'];
-    if (title) document.title = title;
-    for (const [attribute, dataAttribute] of [['alt', 'data-zh-alt'], ['aria-label', 'data-zh-label']]) {
-      all(`[${dataAttribute}]`).forEach(el => {
-        const saved = `data-en-${attribute}`;
-        if (!el.hasAttribute(saved)) el.setAttribute(saved, el.getAttribute(attribute) || '');
-        el.setAttribute(attribute, el.getAttribute(lang === 'zh' ? dataAttribute : saved));
-      });
+
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+  const html = document.documentElement;
+  const text = (en, zh) => html.dataset.lang === 'zh' ? zh : en;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const wrap = (i, length) => (i + length) % length;
+  const label = el => $(text('[lang=en]', '[lang=zh]'), el).textContent;
+
+  function translateLabels() {
+    for (const el of $$('[data-zh-label]')) {
+      el.dataset.enLabel ??= el.getAttribute('aria-label');
+      el.setAttribute('aria-label', text(el.dataset.enLabel, el.dataset.zhLabel));
     }
-    document.dispatchEvent(new CustomEvent('momainf:language', {detail: lang}));
+    document.dispatchEvent(new Event('momainf:language'));
   }
-  try {
-    const saved = localStorage.getItem('momainf-lang');
-    if (saved === 'zh' || saved === 'en') lang = saved;
-    else lang = navigator.language.toLowerCase().startsWith('zh') ? 'zh' : 'en';
-  } catch {}
-  applyLanguage();
-  // Keep the intranet workspace links on private hosts only.
-  const host = location.hostname;
-  const privateHost = host === 'localhost' || host === '127.0.0.1' || host === '[::1]' ||
-    /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host);
-  if (privateHost) {
-    all('[data-intranet-port]').forEach(link => {
-      const destination = new URL(location.href);
-      destination.port = link.dataset.intranetPort;
-      destination.pathname = '/'; destination.search = ''; destination.hash = '';
-      link.href = destination.href;
-    });
-    document.getElementById('intranet-workspace')?.removeAttribute('hidden');
-  }
-  document.querySelector('.lang-toggle')?.addEventListener('click', () => {
-    lang = lang === 'zh' ? 'en' : 'zh';
-    try { localStorage.setItem('momainf-lang', lang); } catch {}
-    applyLanguage();
-    if (selectedView) setView(selectedView);
-    if (activeScene && dialog?.open) showSceneImage();
+  $('.lang-toggle').addEventListener('click', () => {
+    html.dataset.lang = text('zh', 'en');
+    html.lang = text('en', 'zh-CN');
+    try { localStorage.setItem('momainf-lang', html.dataset.lang); } catch {}
+    translateLabels();
   });
+  translateLabels();
+  if (!$('#overview')) return;
 
-  const scenes = {
-    "continuum": {
-      "title": [
-        "Watering & Soil Loosening · Hybrid Continuum",
-        "浇水与松土 · 刚柔混合连续介质仿真"
-      ],
-      "meta": [
-        "600 HZ MUJOCO + OPT-IN CUDA NEWTON IMPLICIT MPM · NATIVE OVRTX",
-        "600 HZ MUJOCO + 按需启用 CUDA NEWTON IMPLICIT MPM · 原生 OVRTX"
-      ],
-      "description": [
-        "Opt-in GPU Newton Implicit MPM co-simulation coupled with 600 Hz CPU MuJoCo rigid/articulated dynamics, demonstrating fluid watering and granular soil loosening rendered through native ovrtx.",
-        "600 Hz CPU MuJoCo 刚体/铰链动力学与按需挂载的 GPU Newton Implicit MPM 协同仿真，通过原生 ovrtx 渲染通道呈现流体浇水与颗粒松土交互。"
-      ],
-      "note": [
-        "Newton Implicit MPM is strictly opt-in for tasks declaring continuum needs; standard rigid and articulated tasks run on default 600 Hz CPU MuJoCo.",
-        "Newton Implicit MPM 仅对显式声明连续介质需求的任务按需启用；常规刚体与铰链任务默认运行于 600 Hz CPU MuJoCo。"
-      ],
-      "images": [
-        {
-          "kind": "video",
-          "src": "media/newton_continuum_demo.mp4",
-          "poster": "media/newton_watering_hero.webp",
-          "caption": [
-            "Hybrid continuum demo — watering & soil loosening sequence",
-            "连续介质混合仿真演示 — 浇水与松土完整序列"
-          ]
-        },
-        {
-          "src": "media/newton_watering_hero.webp",
-          "caption": [
-            "Fluid watering — dexterous pouring and plant soaking",
-            "流体浇水 — 灵巧手倾倒水流与盆栽浸润"
-          ]
-        },
-        {
-          "src": "media/newton_watering_closeup.webp",
-          "caption": [
-            "Fluid watering — close-up of liquid stream and hand grip",
-            "流体浇水 — 水流形态与灵巧手抓握特写"
-          ]
-        },
-        {
-          "src": "media/newton_soil_hero.webp",
-          "caption": [
-            "Granular soil loosening — tool plunging and soil displacement",
-            "颗粒松土 — 铲具入土与颗粒位移耦合"
-          ]
-        },
-        {
-          "src": "media/newton_soil_closeup.webp",
-          "caption": [
-            "Granular soil loosening — close-up of trowel and granular tumble",
-            "颗粒松土 — 园艺铲与颗粒崩落特写"
-          ]
-        }
-      ]
-    },
-    "watering": {
-      "title": [
-        "Watering · Fluid Continuum Coupling",
-        "浇水演示 · 流体连续介质耦合"
-      ],
-      "meta": [
-        "600 HZ MUJOCO + NEWTON IMPLICIT MPM · NATIVE OVRTX",
-        "600 HZ MUJOCO + NEWTON IMPLICIT MPM · 原生 OVRTX"
-      ],
-      "description": [
-        "600 Hz rigid-body dexterous manipulation coupled with opt-in GPU Newton Implicit MPM liquid pouring, splashing, and absorption inside a sealed SceneSpec 1.1 greenhouse.",
-        "在规范封装的 SceneSpec 1.1 温室中，将 600 Hz 灵巧手刚体控制与按需启用的 GPU Newton Implicit MPM 流体浇注、飞溅及浸润过程实时耦合。"
-      ],
-      "note": [
-        "Rendered via native ovrtx with pre-baked composable Visual USD and the opt-in continuum surface channel.",
-        "采用原生 ovrtx 配合预烘焙可组合 Visual USD 与按需连续介质表面通道渲染。"
-      ],
-      "images": [
-        {
-          "kind": "video",
-          "src": "media/newton_watering_demo.mp4",
-          "poster": "media/newton_watering_hero.webp",
-          "caption": [
-            "Watering demo — fluid continuum co-simulation rollout",
-            "浇水演示 — 流体连续介质协同仿真动态过程"
-          ]
-        },
-        {
-          "src": "media/newton_watering_hero.webp",
-          "caption": [
-            "Watering — greenhouse overview during pouring",
-            "浇水演示 — 温室视角倾倒水流瞬间"
-          ]
-        },
-        {
-          "src": "media/newton_watering_closeup.webp",
-          "caption": [
-            "Watering — close-up of liquid stream and dexterous grasp",
-            "浇水演示 — 水柱与五指灵巧抓握特写"
-          ]
-        }
-      ]
-    },
-    "soil": {
-      "title": [
-        "Soil Loosening · Granular Continuum Coupling",
-        "松土演示 · 颗粒连续介质耦合"
-      ],
-      "meta": [
-        "600 HZ MUJOCO + NEWTON IMPLICIT MPM · NATIVE OVRTX",
-        "600 HZ MUJOCO + NEWTON IMPLICIT MPM · 原生 OVRTX"
-      ],
-      "description": [
-        "Dexterous tool manipulation coupled with opt-in GPU Newton Implicit MPM granular media, simulating soil plunging, lifting, and particle tumbling under 600 Hz master physics.",
-        "在 600 Hz 主物理时钟下，将灵巧手工具操作与按需启用的 GPU Newton Implicit MPM 颗粒介质耦合，模拟入土、挑土与颗粒滚落。"
-      ],
-      "note": [
-        "Rendered via native ovrtx with pre-baked composable Visual USD and the opt-in continuum channel.",
-        "采用原生 ovrtx 配合预烘焙可组合 Visual USD 与按需连续介质通道渲染。"
-      ],
-      "images": [
-        {
-          "kind": "video",
-          "src": "media/newton_soil_demo.mp4",
-          "poster": "media/newton_soil_hero.webp",
-          "caption": [
-            "Soil loosening demo — granular continuum co-simulation rollout",
-            "松土演示 — 颗粒连续介质协同仿真动态过程"
-          ]
-        },
-        {
-          "src": "media/newton_soil_hero.webp",
-          "caption": [
-            "Soil loosening — overview during granular excavation",
-            "松土演示 — 颗粒翻松全景视角"
-          ]
-        },
-        {
-          "src": "media/newton_soil_closeup.webp",
-          "caption": [
-            "Soil loosening — close-up of hand trowel and soil tumble",
-            "松土演示 — 园艺铲与土壤颗粒翻动特写"
-          ]
-        }
-      ]
-    },
-    "augmentation": {
-      "title": [
-        "Skill Library & Data Augmentation",
-        "外置技能库与数据增广"
-      ],
-      "meta": [
-        "SKILL_LIBRARY · DATA 2.0 · MULTI-EMBODIMENT",
-        "外置技能库 · DATA 2.0 · 跨本体复用"
-      ],
-      "description": [
-        "Versioned skills with explicit parameter bounds and tool semantics expand seed demonstrations into diverse, embodiment-agnostic Data 2.0 trajectories at 600 Hz physics / 60 Hz control.",
-        "带有显式参数上下界与工具语义的版本化技能库，可将少量先验演示自动增广为跨本体、多样化的 600 Hz 物理 / 60 Hz 控制 Data 2.0 轨迹。"
-      ],
-      "note": [
-        "Every generated episode logs exact skill ID, version, parameter vector, float64 references, validity masks, and declared tactile streams.",
-        "每条增广轨迹均完整登记技能 ID、版本、参数向量、float64 参考动作、有效性掩码与声明的触觉流。"
-      ],
-      "images": [
-        {
-          "src": "media/kitchen_grasp_modes.webp",
-          "caption": [
-            "Parameterized skill variations expanding one prior into diverse grasp modes",
-            "通过参数化技能变体将单条先验增广为多种抓取模式轨迹"
-          ]
-        },
-        {
-          "src": "media/kitchen_robots_lineup.webp",
-          "caption": [
-            "Shared skill invocation layer across heterogeneous robot embodiments",
-            "跨异构机器人本体的统一技能调用与数据采集层"
-          ]
-        }
-      ]
-    },
-    "kitchen": {
-      "title": [
-        "Sealed Environments · SceneSpec 1.1",
-        "规范环境包 · SceneSpec 1.1"
-      ],
-      "meta": [
-        "SCENESPEC 1.1 · VISUAL USD · ARCHIVAL REFERENCE VIEWS",
-        "SCENESPEC 1.1 · VISUAL USD · 规范参考视图"
-      ],
-      "description": [
-        "Self-contained, robot-free SceneSpec 1.1 packages unify geometry, articulated mechanisms, resource closure, scene graphs, costmaps, and pre-baked Visual USD across diverse indoor worlds.",
-        "无机器人的闭合 SceneSpec 1.1 规范包统一封装几何、铰链机构、资源闭包、场景图、代价图与预烘焙 Visual USD，支撑多类室内环境复用。"
-      ],
-      "note": [
-        "Static reference views document native geometry and packaging contracts; closed-loop evaluation results are tracked separately in Data 2.0.",
-        "静态参考视角用于说明原生几何与封包规范；闭环评测指标以独立 Data 2.0 证据归档记录。"
-      ],
-      "images": [
-        {
-          "src": "media/current-scenes/kitchen-overview.png",
-          "caption": [
-            "Residential kitchen — articulated cabinetry and tabletop assets",
-            "住宅厨房 — 铰链橱柜与台面物体规范环境"
-          ]
-        },
-        {
-          "src": "media/current-scenes/kitchen-tableware.png",
-          "caption": [
-            "AssetSpec 2.1 — explicit collision geometry and provenance",
-            "AssetSpec 2.1 — 显式碰撞几何与来源元数据"
-          ]
-        },
-        {
-          "src": "media/current-scenes/warehouse-entrance.png",
-          "caption": [
-            "Logistics warehouse — dense shelving and spatial costmap coverage",
-            "仓储物流环境 — 密集货架与空间代价图覆盖"
-          ]
-        },
-        {
-          "src": "media/current-scenes/print-room-photo.png",
-          "caption": [
-            "Compact workspace — cabinetry, equipment, and fine tabletop layout",
-            "紧凑办公空间 — 储物柜、设备与精细台面布局"
-          ]
-        },
-        {
-          "src": "media/current-scenes/print-room-overview.png",
-          "caption": [
-            "Full environment overview — self-contained SceneSpec 1.1 package",
-            "完整环境全景 — 资源闭合的 SceneSpec 1.1 规范包"
-          ]
-        }
-      ]
-    }
-  };
-
-  const views = {
-    "cinema": {
-      "kind": "video",
-      "src": "media/teaser_full_3d_cinema.mp4",
-      "poster": "media/teaser_full_3d_cinema_hero.webp",
-      "hideCaption": true,
-      "top": "",
-      "alt": [
-        "MoMaInf teaser rendered in native ovrtx",
-        "MoMaInf 原生 ovrtx 预告片"
-      ],
-      "caption": ["", ""]
-    },
-    "continuum": {
-      "kind": "video",
-      "src": "media/newton_continuum_demo.mp4",
-      "poster": "media/newton_watering_hero.webp",
-      "top": "HYBRID CONTINUUM DEMO · 600 HZ MUJOCO + NEWTON IMPLICIT MPM",
-      "alt": [
-        "Watering and soil loosening continuum co-simulation demo",
-        "浇水与松土连续介质协同仿真演示"
-      ],
-      "caption": [
-        "Opt-in GPU Newton Implicit MPM fluid watering and granular soil loosening coupled with 600 Hz dexterous manipulation.",
-        "600 Hz 灵巧手刚体控制与按需启用 GPU Newton Implicit MPM 流体浇水、颗粒松土协同仿真。"
-      ]
-    },
-    "watering": {
-      "kind": "video",
-      "src": "media/newton_watering_demo.mp4",
-      "poster": "media/newton_watering_hero.webp",
-      "top": "FLUID CONTINUUM · 600 HZ MUJOCO + NEWTON MPM",
-      "alt": [
-        "Fluid watering demo rendered in native ovrtx",
-        "原生 ovrtx 渲染的流体浇水演示"
-      ],
-      "caption": [
-        "Fluid pouring and absorption coupled seamlessly with 600 Hz articulated hand dynamics.",
-        "流体倾倒与浸润过程与 600 Hz 灵巧手动力学实时耦合。"
-      ]
-    },
-    "soil": {
-      "kind": "video",
-      "src": "media/newton_soil_demo.mp4",
-      "poster": "media/newton_soil_hero.webp",
-      "top": "GRANULAR CONTINUUM · 600 HZ MUJOCO + NEWTON MPM",
-      "alt": [
-        "Granular soil loosening demo rendered in native ovrtx",
-        "原生 ovrtx 渲染的颗粒松土演示"
-      ],
-      "caption": [
-        "Tool-driven granular soil plunging, lifting, and tumbling via opt-in implicit MPM.",
-        "工具入土、翻挑与颗粒崩落全过程隐式 MPM 耦合。"
-      ]
-    },
-    "kitchen": {
-      "kind": "image",
-      "src": "media/current-scenes/kitchen-overview.png",
-      "top": "SCENESPEC 1.1 · SEALED REFERENCE ENVIRONMENTS",
-      "alt": [
-        "Sealed SceneSpec 1.1 reference environment",
-        "封印的 SceneSpec 1.1 规范参考环境"
-      ],
-      "caption": [
-        "Robot-free sealed environments carrying native geometry, mechanisms, costmaps, and pre-baked Visual USD.",
-        "无机器人的规范环境包，统一承载原生几何、机构、代价图与预烘焙 Visual USD。"
-      ]
-    }
-  };
-
-  const tabs = all('[data-view]');
-  let selectedView = tabs.length && document.getElementById('hero-panel') ? 'cinema' : null;
-  function setView(key) {
-    const view = views[key];
-    const panel = document.getElementById('hero-panel');
-    const img = document.getElementById('hero-image');
-    const vid = document.getElementById('hero-video');
-    if (!view || !panel) return;
-    selectedView = key;
-    const figcaption = document.getElementById('hero-figcaption');
-    if (view.kind === 'video' && vid) {
-      panel.dataset.media = 'video';
-      if (img) img.hidden = true;
-      vid.hidden = false;
-      if (vid.getAttribute('src') !== view.src) {
-        vid.setAttribute('src', view.src);
-        vid.setAttribute('poster', view.poster || '');
-        vid.load();
-      }
-      vid.setAttribute('aria-label', localized(...view.alt));
-      vid.setAttribute('data-zh-label', view.alt[1]);
-      vid.setAttribute('data-en-label', view.alt[0]);
-    } else if (img) {
-      panel.dataset.media = 'image';
-      if (vid) {
-        vid.pause();
-        vid.hidden = true;
-      }
-      img.hidden = false;
-      img.src = view.src;
-      img.alt = localized(...view.alt);
-      img.setAttribute('data-zh-alt', view.alt[1]);
-      img.setAttribute('data-en-alt', view.alt[0]);
-    }
-    if (figcaption) {
-      figcaption.hidden = Boolean(view.hideCaption);
-    }
-    if (!view.hideCaption) {
-      const topEl = document.getElementById('hero-caption-top');
-      const capEl = document.getElementById('hero-caption');
-      if (topEl) topEl.textContent = view.top;
-      if (capEl) capEl.textContent = localized(...view.caption);
-    }
-    panel.setAttribute('aria-labelledby', `view-${key}`);
-    panel.dataset.scene = key;
-    tabs.forEach(tab => {
-      tab.setAttribute('aria-selected', String(tab.dataset.view === key));
-      tab.tabIndex = tab.dataset.view === key ? 0 : -1;
-    });
+  async function getFile(path, type) {
+    const result = await fetch(path);
+    if (!result.ok) throw new Error('Unavailable: ' + path);
+    return result[type]();
   }
-  tabs.forEach((tab, i) => {
-    tab.addEventListener('click', () => setView(tab.dataset.view));
-    tab.addEventListener('keydown', e => {
-      let next;
-      if (e.key === 'ArrowRight') next = (i+1)%tabs.length;
-      if (e.key === 'ArrowLeft') next = (i+tabs.length-1)%tabs.length;
-      if (e.key === 'Home') next = 0;
-      if (e.key === 'End') next = tabs.length-1;
-      if (next === undefined) return;
-      e.preventDefault(); tabs[next].focus(); setView(tabs[next].dataset.view);
-    });
+
+  const links = $('#links');
+  const menu = $('.menu-btn');
+  function setMenu(open) {
+    links.classList.toggle('open', open);
+    menu.setAttribute('aria-expanded', open);
+  }
+  document.addEventListener('click', e => {
+    setMenu(menu.contains(e.target) && !links.classList.contains('open'));
   });
-
-  if (selectedView) setView(selectedView);
-
-  const dialog = document.querySelector('.lightbox');
-  let opener = null, oldOverflow = '', activeScene = null, sceneImageIndex = 0;
-  function beginDialog(trigger) {
-    opener = trigger;
-    oldOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    dialog.showModal();
-  }
-  function openImage(img, trigger) {
-    if (!dialog || !img) return;
-    activeScene = null;
-    const lbVid = dialog.querySelector('#lightbox-video');
-    if (lbVid) { lbVid.pause(); lbVid.hidden = true; }
-    const lbImg = dialog.querySelector('img');
-    lbImg.hidden = false;
-    dialog.querySelectorAll('.lightbox-scene-copy,.lightbox-view-controls,.lightbox-scene-note').forEach(el => {el.hidden = true;});
-    lbImg.src = img.currentSrc || img.src;
-    lbImg.alt = img.alt;
-    dialog.querySelector('.lightbox-caption').textContent = img.alt;
-    beginDialog(trigger);
-  }
-  function showSceneImage() {
-    const scene = scenes[activeScene];
-    if (!scene || !dialog) return;
-    const view = scene.images[sceneImageIndex];
-    const lbImg = dialog.querySelector('img');
-    const lbVid = dialog.querySelector('#lightbox-video');
-    if (view.kind === 'video' && lbVid) {
-      lbImg.hidden = true;
-      lbVid.hidden = false;
-      if (lbVid.getAttribute('src') !== view.src) {
-        lbVid.setAttribute('src', view.src);
-        lbVid.setAttribute('poster', view.poster || '');
-        lbVid.load();
-      }
-      lbVid.play().catch(() => {});
-    } else {
-      if (lbVid) { lbVid.pause(); lbVid.hidden = true; }
-      lbImg.hidden = false;
-      lbImg.src = view.src;
-      lbImg.alt = localized(...view.caption);
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && links.classList.contains('open')) {
+      setMenu(false);
+      menu.focus();
     }
-    dialog.querySelector('.lightbox-caption').textContent = `${sceneImageIndex + 1} / ${scene.images.length} · ${localized(...view.caption)}`;
-    document.getElementById('lightbox-scene-title').textContent = localized(...scene.title);
-    document.getElementById('lightbox-scene-meta').textContent = localized(...scene.meta);
-    document.getElementById('lightbox-scene-description').textContent = localized(...scene.description);
-    dialog.querySelector('.lightbox-scene-note').textContent = localized(...scene.note);
-    dialog.querySelectorAll('.lightbox-scene-copy,.lightbox-scene-note').forEach(el => {el.hidden = false;});
-    dialog.querySelector('.lightbox-view-controls').hidden = scene.images.length < 2;
-    const thumbnails = dialog.querySelector('.scene-thumbnails');
-    thumbnails.replaceChildren();
-    scene.images.forEach((image, i) => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.setAttribute('aria-label', localized(...image.caption));
-      button.setAttribute('aria-current', String(i === sceneImageIndex));
-      const thumb = document.createElement('img');
-      thumb.src = image.poster || image.src; thumb.alt = '';
-      button.append(thumb);
-      button.addEventListener('click', () => {
-        sceneImageIndex = i; showSceneImage();
-        thumbnails.children[i]?.focus({preventScroll:true});
-      });
-      thumbnails.append(button);
+  });
+  const anchors = $$('a', links);
+  const sections = anchors.map(a => $(a.hash));
+  function tracePosition() {
+    const index = sections.findLastIndex(el => el.getBoundingClientRect().top < innerHeight * .32);
+    anchors.forEach((a, i) => {
+      if (i === index) a.setAttribute('aria-current', 'location');
+      else a.removeAttribute('aria-current');
     });
   }
-  function openScene(key, trigger) {
-    if (!dialog || !scenes[key]) return;
-    activeScene = key; sceneImageIndex = 0;
-    showSceneImage(); beginDialog(trigger);
-    dialog.scrollTop = 0;
+  addEventListener('scroll', tracePosition, { passive: true });
+  tracePosition();
+
+  // The first still is the only large image needed to paint the cover.
+  const shots = $$('.shots button');
+  let chosen = shots[0];
+  function updateShotLabel() {
+    $('.shot.visible').alt = chosen.getAttribute('aria-label');
   }
-  function moveSceneImage(delta) {
-    if (!activeScene) return;
-    const count = scenes[activeScene].images.length;
-    sceneImageIndex = (sceneImageIndex + delta + count) % count;
-    showSceneImage();
-  }
-  all('.zoom').forEach(button => button.addEventListener('click', () => openImage(button.querySelector('img'), button)));
-  all('.scene-detail').forEach(button => button.addEventListener('click', () => openScene(button.dataset.scene, button)));
-  document.querySelector('.expand-hero')?.addEventListener('click', e => openScene(selectedView, e.currentTarget));
-  if (dialog) {
-    dialog.querySelector('.lightbox-close').addEventListener('click', () => dialog.close());
-    dialog.querySelector('.scene-previous')?.addEventListener('click', () => moveSceneImage(-1));
-    dialog.querySelector('.scene-next')?.addEventListener('click', () => moveSceneImage(1));
-    dialog.addEventListener('keydown', e => {
-      if (!activeScene || !['ArrowLeft','ArrowRight'].includes(e.key)) return;
-      e.preventDefault();
-      const wasThumb = document.activeElement?.parentElement?.classList.contains('scene-thumbnails');
-      moveSceneImage(e.key === 'ArrowLeft' ? -1 : 1);
-      if (wasThumb) dialog.querySelector('.scene-thumbnails').children[sceneImageIndex]?.focus({preventScroll:true});
+  for (const shot of shots) {
+    shot.addEventListener('click', async () => {
+      chosen = shot;
+      const next = new Image();
+      next.className = 'shot';
+      next.src = 'media/' + shot.dataset.shot + '.webp';
+      try { await next.decode(); } catch { return; }
+      if (shot !== chosen) return;
+      const old = $('.shot.visible');
+      const container = $('.backdrop');
+      container.append(next);
+      next.getBoundingClientRect();
+      old.classList.remove('visible');
+      next.classList.add('visible');
+      setTimeout(() => old.remove(), 650);
+      shots.forEach(button => button.setAttribute('aria-pressed', button === shot));
+      updateShotLabel();
     });
+  }
+  document.addEventListener('momainf:language', updateShotLabel);
+
+  const dialogs = $$('dialog');
+  for (const dialog of dialogs) {
+    $('[data-close]', dialog).addEventListener('click', () => dialog.close());
     dialog.addEventListener('click', e => {
       if (e.target !== dialog) return;
-      const r = dialog.getBoundingClientRect();
-      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close();
-    });
-    dialog.addEventListener('close', () => {
-      const lbVid = dialog.querySelector('#lightbox-video');
-      if (lbVid) { lbVid.pause(); lbVid.hidden = true; }
-      document.body.style.overflow = oldOverflow;
-      opener?.focus();
-      activeScene = null;
+      const rect = dialog.getBoundingClientRect();
+      if (e.clientX < rect.left || e.clientX > rect.right ||
+          e.clientY < rect.top || e.clientY > rect.bottom) dialog.close();
     });
   }
 
-  all('.terminal').forEach(panel => {
-    const code = panel.querySelector('pre code');
-    const status = panel.querySelector('.copy-status');
-    panel.querySelector('.copy-command').addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(code.textContent);
-        status.textContent = code.id === 'bibtex'
-          ? localized('BibTeX copied.', 'BibTeX 已复制。')
-          : localized('Commands copied.', '命令已复制。');
-      } catch {
-        const range = document.createRange();
-        range.selectNodeContents(code);
-        const selection = window.getSelection();
-        selection.removeAllRanges();
-        selection.addRange(range);
-        status.textContent = localized('Text selected. Use your browser’s Copy command.', '文本已选中，请使用浏览器的复制操作。');
+  function bindArrows(parent, change) {
+    $('.previous', parent).addEventListener('click', () => change(-1));
+    $('.next', parent).addEventListener('click', () => change(1));
+    parent.addEventListener('keydown', e => {
+      if (e.target.matches('input, video') || e.altKey || e.metaKey) return;
+      if (['ArrowLeft','ArrowRight'].includes(e.key)) {
+        e.preventDefault();
+        change(e.key === 'ArrowLeft' ? -1 : 1);
       }
     });
-    document.addEventListener('momainf:language', () => { status.textContent = ''; });
-  });
+  }
 
-  // Deep links reveal their command group before positioning it in view.
-  function revealHashGroup() {
-    const target = document.getElementById(location.hash.slice(1));
-    if (target?.matches('details')) {
-      target.open = true;
-      requestAnimationFrame(() => target.scrollIntoView({block:'start'}));
+  // Each short film is a silent standalone file. Release the popup player on close.
+  const stages = $$('.stage');
+  const monitor = $('.monitor video');
+  const player = $('#player');
+  const film = $('video', player);
+  const clips = stages.map(stage => ({
+    file: stage.dataset.file, title: () => label(stage), poster: stage.dataset.file
+  }));
+  clips.push({file: 'pullback', title: () => text('From one room to many', '从一个房间到更多场景'), poster: 'parallel'});
+  let inView = false;
+  let stageIndex = 0;
+  let manualPause = false;
+  let playing = 0;
+  function setFilm(video, clip) {
+    video.muted = true;
+    video.poster = 'media/' + clip.poster + '.webp';
+    video.src = 'media/' + clip.file + '.mp4';
+    video.load();
+  }
+  function resumeMonitor() {
+    if (inView && !document.hidden && !manualPause && !html.classList.contains('galaxy-open') && !$('dialog[open]')) {
+      monitor.play().catch(() => {});
     }
   }
-  window.addEventListener('hashchange', revealHashGroup);
-  revealHashGroup();
-
-  if ('IntersectionObserver' in window) {
-    const links = all('.links a[href^="#"]');
-    const observer = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (!entry.isIntersecting) return;
-        links.forEach(link => link.classList.toggle('active', link.hash === '#'+entry.target.id));
-      });
-    }, {rootMargin:'-15% 0px -65% 0px'});
-    links.forEach(link => {const section=document.getElementById(link.hash.slice(1));if(section)observer.observe(section);});
+  function syncMotion() {
+    if (document.hidden || $('dialog[open]') || html.classList.contains('galaxy-open')) monitor.pause();
+    else resumeMonitor();
   }
+  monitor.addEventListener('pause', () => {
+    if (inView && !document.hidden && !monitor.seeking && !$('dialog[open]') && !html.classList.contains('galaxy-open') && monitor.readyState >= 2) manualPause = true;
+  });
+  monitor.addEventListener('play', () => { manualPause = false; });
+  manualPause = reduced.matches || !!navigator.connection?.saveData;
+  setFilm(monitor, clips[0]);
+  new IntersectionObserver(([entry]) => {
+    inView = entry.isIntersecting;
+    if (inView) resumeMonitor();
+    else monitor.pause();
+  }, {threshold: .32}).observe(monitor);
+  new MutationObserver(syncMotion).observe(html, {attributeFilter:['class']});
+  dialogs.forEach(dialog => new MutationObserver(syncMotion).observe(dialog, {attributeFilter: ['open']}));
+  document.addEventListener('visibilitychange', syncMotion);
+  stages.forEach((stage, i) => {
+    const heading = $('button', stage);
+    heading.addEventListener('click', () => {
+      if (stageIndex === i) {
+        const expanded = heading.getAttribute('aria-expanded') === 'true';
+        heading.setAttribute('aria-expanded', !expanded);
+        $('p', stage).hidden = expanded;
+        if (expanded) monitor.pause();
+        else monitor.play().catch(() => {});
+        return;
+      }
+      stageIndex = i;
+      stages.forEach((el, j) => {
+        $('button', el).setAttribute('aria-expanded', j === i);
+        $('p', el).hidden = j !== i;
+      });
+      monitor.setAttribute('aria-labelledby', heading.id);
+      setFilm(monitor, clips[i]);
+      manualPause = false;
+      if (monitor.getBoundingClientRect().bottom < 140) monitor.scrollIntoView({block:'center'});
+      monitor.play().catch(() => {});
+    });
+  });
+  function selectClip(index) {
+    playing = wrap(index, clips.length);
+    $('#clip-name').textContent = clips[playing].title();
+    $('.clip-count').textContent = '0' + (playing + 1) + ' / 0' + clips.length;
+    $$('.clip-dots button').forEach((dot, j) => dot.setAttribute('aria-pressed', j === playing));
+    setFilm(film, clips[playing]);
+    film.play().catch(() => {});
+  }
+  clips.forEach((clip, i) => {
+    const dot = document.createElement('button');
+    dot.setAttribute('aria-label', clip.title());
+    dot.addEventListener('click', () => selectClip(i));
+    $('.clip-dots').append(dot);
+  });
+  $('#highlights').addEventListener('click', () => {
+    player.showModal();
+    selectClip(0);
+  });
+  bindArrows(player, n => selectClip(playing + n));
+  film.addEventListener('ended', () => {
+    if (playing < clips.length - 1) selectClip(playing + 1);
+  });
+  player.addEventListener('close', () => {
+    film.pause();
+    film.removeAttribute('src');
+    film.removeAttribute('poster');
+    film.load();
+  });
+
+  $('.rotate-btn').addEventListener('click', e => {
+    const btn = e.currentTarget;
+    const side = btn.getAttribute('aria-pressed') === 'false';
+    const pic = $('.exhibit img');
+    const path = 'media/ceramics' + (side ? '-side' : '');
+    btn.setAttribute('aria-pressed', side);
+    pic.srcset = path + '.webp 1920w, ' + path + '-2x.webp 3840w';
+    pic.src = path + '.webp';
+  });
+
+  // Both browsing modes resolve the same SceneSpec records.
+  const shelf = $('#featured');
+  const catalog = $('#catalog');
+  const input = $('.search input');
+  const viewer = $('#scene-viewer');
+  const planButton = $('.toggle-plan');
+  const title = item => text(item.name, item.nameZh);
+  const stats = item => item.areaM2.toFixed(1) + ' m²  ·  ' + item.objects + text(' objects', ' 个物体');
+  const curated = ['oak-house', 'glass-greenhouse', 'lakeside-library', 'ceramics-gallery',
+    'tea-garden', 'linden-cafe', 'recording-studio', 'model-railway', 'puppet-theatre'];
+  let scenes = [];
+  let matches = [];
+  let current;
+  let navigation;
+  let plan = false;
+
+  function tile(item, collection) {
+    const button = document.createElement('button');
+    button.className = 'tile';
+    button.dataset.scene = item.specId;
+    button.setAttribute('aria-haspopup', 'dialog');
+    const photo = new Image(item.width, item.height);
+    photo.loading = 'lazy';
+    photo.decoding = 'async';
+    photo.alt = '';
+    photo.src = item.image;
+    const caption = document.createElement('span');
+    const meta = document.createElement('small');
+    meta.textContent = stats(item);
+    caption.append(title(item), meta);
+    button.append(photo, caption, $('.stage .plus').cloneNode(true));
+    button.addEventListener('click', () => inspect(item, collection));
+    return button;
+  }
+  function filter() {
+    const query = input.value.toLowerCase().trim().replace(/[ _-]/g, '');
+    matches = scenes.filter(item => [item.specId, item.name, item.nameZh, item.code].some(value =>
+      value.toLowerCase().replace(/[ _-]/g, '').includes(query)));
+    $('#results').replaceChildren(...matches.map(item => tile(item, matches)));
+    $('#match-count').textContent = matches.length
+      ? text(matches.length + (matches.length === 1 ? ' scene' : ' scenes'), '共 ' + matches.length + ' 个场景')
+      : text('No matches. Try a different name or ID.', '没有匹配的场景，请尝试其他名称或编号。');
+    catalog.scrollTop = 0;
+  }
+  function updateShelf() {
+    $('.shelf-nav .previous').disabled = shelf.scrollLeft < 2;
+    $('.shelf-nav .next').disabled = shelf.scrollWidth - shelf.clientWidth - shelf.scrollLeft < 2;
+  }
+  function setupCollection() {
+    const selected = curated.map(id => scenes.find(scene => scene.slug === id)).filter(Boolean);
+    shelf.replaceChildren(...selected.map(item => tile(item, selected)));
+    updateShelf();
+    input.placeholder = text('Search by name or SceneSpec ID', '按场景名称或 SceneSpec 编号搜索');
+    $$('.clip-dots button').forEach((dot, i) => dot.setAttribute('aria-label', clips[i].title()));
+  }
+  window.sceneCatalog = getFile('galaxy-data.json?v=film1', 'json');
+  window.sceneCatalog.then(data => {
+    scenes = data.stars;
+    setupCollection();
+    $('.exhibit [data-scene]').addEventListener('click', e => {
+      inspect(scenes.find(item => item.specId === e.currentTarget.dataset.scene), scenes);
+    });
+    $('#all-scenes').addEventListener('click', () => {
+      input.value = '';
+      catalog.showModal();
+      filter();
+      input.focus();
+    });
+    document.addEventListener('momainf:language', setupCollection);
+  }).catch(() => {
+    shelf.textContent = text('Scene previews unavailable. Please reload.', '暂时无法载入场景预览，请刷新。');
+    $$('#all-scenes,.exhibit [data-scene],.shelf-nav').forEach(el => el.hidden = true);
+  });
+  input.addEventListener('input', filter);
+  shelf.addEventListener('scroll', updateShelf, {passive: true});
+  new ResizeObserver(updateShelf).observe(shelf);
+  bindArrows($('.shelf-nav'), delta => {
+    const [first, second] = shelf.children;
+    if (second) shelf.scrollBy({left: (second.offsetLeft - first.offsetLeft) * delta, behavior: reduced.matches ? 'instant' : 'smooth'});
+  });
+
+  // The plan is in metres, with the origin and yaw from the source scene.
+  function floorPlan(item) {
+    function svg(tag, attrs) {
+      const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+      return node;
+    }
+    const x = item.floor.map(p => p[0]);
+    const y = item.floor.map(p => p[1]);
+    const pad = .55;
+    const box = [Math.min(...x)-pad, -Math.max(...y)-pad, Math.max(...x)-Math.min(...x)+2*pad, Math.max(...y)-Math.min(...y)+2*pad];
+    const drawing = svg('svg', {class: 'plan', role:'img', 'aria-label': title(item) + text(' floor plan', '平面图'), viewBox: box.join(' ')});
+    const group = svg('g', {transform:'scale(1 -1)'});
+    group.append(svg('polygon', {points: item.floor.map(p => p.join(',')).join(' ')}));
+    for (const [cx,cy,w,h,yaw] of item.layout) {
+      group.append(svg('rect', {x:-w/2, y:-h/2, width:w, height:h, rx:.034, transform:'translate(' + cx + ' ' + cy + ') rotate(' + yaw + ')'}));
+    }
+    drawing.append(group);
+    return drawing;
+  }
+  function displayScene() {
+    $('#scene-name').textContent = title(current);
+    $('.spec').textContent = 'SceneSpec · ' + current.specId;
+    $('.scene-stats').textContent = stats(current);
+    planButton.textContent = plan ? text('Scene view', '场景图') : text('Floor plan', '平面图');
+    const photo = new Image(current.width, current.height);
+    if (!plan) {
+      photo.src = current.image;
+      photo.alt = title(current);
+    }
+    $('.scene-content').replaceChildren(plan ? floorPlan(current) : photo);
+    $('.scene-nav').hidden = navigation.length < 2;
+  }
+  function inspect(item, collection) {
+    if (!item) return;
+    current = item;
+    navigation = collection;
+    plan = false;
+    displayScene();
+    viewer.showModal();
+  }
+  planButton.addEventListener('click', () => { plan = !plan; displayScene(); });
+  bindArrows(viewer, delta => {
+    current = navigation[wrap(navigation.indexOf(current) + delta, navigation.length)];
+    displayScene();
+  });
+  document.addEventListener('momainf:inspect', e => inspect(e.detail, scenes));
+
+  // Show, copy and download the same arXiv record.
+  const copy = $('#copy');
+  const bib = $('#bibtex');
+  const status = $('#copy-status');
+  let confirmation;
+  copy.disabled = true;
+  getFile('citation.bib', 'text').then(record => {
+    bib.textContent = record;
+    copy.disabled = false;
+  }).catch(() => {
+    copy.hidden = true;
+    $('.research details').hidden = true;
+  });
+  copy.addEventListener('click', async () => {
+    clearTimeout(confirmation);
+    try {
+      await navigator.clipboard.writeText(bib.textContent);
+      status.textContent = text('BibTeX copied.', '已复制 BibTeX。');
+      confirmation = setTimeout(() => status.textContent = '', 2800);
+    } catch {
+      $('.research details').open = true;
+      const range = document.createRange();
+      range.selectNodeContents(bib);
+      getSelection().removeAllRanges();
+      getSelection().addRange(range);
+      status.textContent = text('BibTeX selected. Use Copy to save it.', '已选中 BibTeX，请手动复制。');
+    }
+  });
+
+  // A static, low-cost counterpart to the interactive galaxy below the footer.
+  const sky = $('.sky');
+  const canvas = document.createElement('canvas');
+  sky.append(canvas);
+  function drawSky() {
+    const w = sky.clientWidth, h = sky.clientHeight;
+    const scale = Math.min(devicePixelRatio, 2);
+    canvas.width = w * scale;
+    canvas.height = h * scale;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(scale, scale);
+    let seed = 21;
+    const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+    function point(x, y, r, alpha) {
+      ctx.globalAlpha = alpha;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI*2);
+      ctx.fill();
+    }
+    ctx.fillStyle = '#cdeaff';
+    for (let i=0; i<w*h/480; i++) point(w*rnd(), h*rnd(), .2+rnd()**4*1.03, .18+rnd()*.76);
+    ctx.translate(w*.5, h*.53);
+    ctx.rotate(-.14);
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i=0; i<20000; i++) {
+      const a = rnd()*Math.PI*2;
+      const t = (rnd()+rnd()+rnd()-1.5);
+      const r = 1 + t*.27;
+      ctx.fillStyle = rnd() < .45 ? '#5bbaff' : '#cedfff';
+      point(r*Math.cos(a)*Math.max(w*.43,320), r*Math.sin(a)*h*.34, .14+rnd()*.89, .06+rnd()*.6);
+    }
+  }
+  new ResizeObserver(drawSky).observe(sky);
 })();
