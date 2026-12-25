@@ -265,10 +265,9 @@
         button.tabIndex = -1;
         continue;
       }
-      if (!image.hasAttribute('src')) {
-        image.fetchPriority = d > 1 ? 'low' : 'auto';
-        image.src = item.image;
-      }
+      // Keep bandwidth available for the main photo on a cold mobile visit.
+      image.fetchPriority = !d ? 'high' : d === 1 ? 'auto' : 'low';
+      if (d < 5 && !image.hasAttribute('src')) image.src = item.image;
       const sign = Math.sign(offset);
       const mobile = innerWidth <= 690 && innerHeight > innerWidth;
       const x = (mobile ? [0,.791,1.2,1.53,1.73,1.84] : [0,.813,1.245,1.535,1.737,1.875])[d];
@@ -334,8 +333,14 @@
         drawLights(sky);
       }
       if (active && playing && cards && !dragging && !layer.querySelector(':focus-visible')) {
-        elapsed += dt;
-        if (elapsed >= interval) moveTo(selected+1);
+        // Reading time starts when the selected image has loaded. If the
+        // next one is still arriving, hold this frame instead of a blank one.
+        const current = cards[selected].image;
+        const next = cards[(selected + 1) % cards.length].image;
+        if (current.complete) {
+          elapsed = current.naturalWidth ? Math.min(interval,elapsed+dt) : interval;
+          if (elapsed >= interval && next.complete) moveTo(selected+1);
+        }
         meter.style.strokeDashoffset = (1-elapsed/interval).toFixed(4);
       }
     }
@@ -388,6 +393,7 @@
     sign();
     close.focus({preventScroll:true});
     elapsed = 0;
+    meter.style.strokeDashoffset = 1;
     resume();
   }
   function dismiss() {
