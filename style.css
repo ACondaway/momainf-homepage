@@ -153,6 +153,12 @@ footer { color: #c4c4c9; background: #020407; padding-bottom: env(safe-area-inse
 footer .wrap { display: flex; gap: 24px; padding: 28px 0; align-items: center; font-size: 14px; border-top: 1px solid #252529 }
 footer .brand { margin-right: auto; color: white; font-size: 19px }
 footer .logo { width: 27px; height: 27px }
+footer .rights { display: flex; flex-wrap: wrap; gap: 5px 20px; font-size: 12px; color: #aaaab1 }
+footer .rights a { display: inline; white-space: normal; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #606066 }
+@media (max-width: 1000px) {
+  footer .wrap { flex-wrap: wrap }
+  footer .rights { order: 1; flex-basis: 100% }
+}
 footer a:hover { color: #fff }
 
 /* Film player, scene browser and scene inspector */
