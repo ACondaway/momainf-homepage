@@ -14,7 +14,7 @@
   <link rel="alternate" type="application/x-bibtex" href="citation.bib">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" href="media/d01.webp" as="image" fetchpriority="high">
-  <link rel="stylesheet" href="style.css?v=rights1">
+  <link rel="stylesheet" href="style.css?v=setup1">
   <link rel="stylesheet" href="galaxy.css?v=stars1">
   <script>
     (() => {
@@ -24,7 +24,7 @@
       document.documentElement.lang = language === 'zh' ? 'zh-CN' : 'en';
     })();
   </script>
-  <script src="main.js?v=orbit2" defer></script>
+  <script src="main.js?v=setup1" defer></script>
   <script src="galaxy.js?v=stars1" defer></script>
 </head>
 <body id="top">
@@ -36,6 +36,7 @@
         <a href="#overview" aria-current="location"><span lang="en">Overview</span><span lang="zh">概览</span></a>
         <a href="#system"><span lang="en">System</span><span lang="zh">系统</span></a>
         <a href="#scenes"><span lang="en">Scenes</span><span lang="zh">场景</span></a>
+        <a href="#get-started"><span lang="en">Get started</span><span lang="zh">快速开始</span></a>
         <a href="#citation"><span lang="en">Cite</span><span lang="zh">引用</span></a>
         <button data-open-galaxy><svg class="ico orbit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6.9"/><path d="M17 6c8-2 7 3-3 9C2 22-2 17 6 12"/></svg>Galaxy</button>
       </nav>
@@ -57,7 +58,7 @@
           <p><span lang="en">We cycle up worlds,<br>to make robots powerful.</span><span lang="zh">让世界不断演进，<br>让机器人更加强大。</span></p>
           <div class="actions">
             <button class="button" id="highlights" aria-haspopup="dialog"><svg class="ico play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" d="M6 4q0-1.6 1.5-.8l13 8q1.2.8 0 1.6l-13 8Q6 21.6 6 20Z" stroke="none"/></svg><span lang="en">Watch highlights</span><span lang="zh">观看精选片段</span></button>
-            <a class="link" href="#scenes"><span lang="en">Explore scenes</span><span lang="zh">探索场景</span><svg class="ico right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a>
+            <a class="link" href="#get-started"><span lang="en">Get started</span><span lang="zh">快速开始</span><svg class="ico right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a>
           </div>
         </div>
         <div class="shots" role="group" aria-label="Featured scenes" data-zh-label="精选场景">
@@ -117,6 +118,58 @@
         </div>
         <div id="featured" class="featured"></div>
         <div class="stepper shelf-nav"><button class="circle previous" aria-label="Previous scene" data-zh-label="上一个"><svg class="ico left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><button class="circle next" aria-label="Next scene" data-zh-label="下一个"><svg class="ico right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div>
+      </div>
+    </section>
+
+    <section id="get-started" class="wrap section setup" aria-labelledby="setup-title">
+      <div class="section-heading">
+        <h2 id="setup-title"><span lang="en">Get started.</span><span lang="zh">快速开始。</span></h2>
+        <a lang="en" class="link" href="https://github.com/ACondaway/momainf-homepage#quick-start" target="_blank" rel="noopener">Setup guide<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5 M6 5h13v13"/></svg></a>
+        <a lang="zh" class="link" href="https://github.com/ACondaway/momainf-homepage/blob/main/README.zh-CN.md#快速开始" target="_blank" rel="noopener">安装指南<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5 M6 5h13v13"/></svg></a>
+      </div>
+      <div class="runtime">
+        <div>
+          <h3><a href="https://pypi.org/project/momainf/" target="_blank" rel="noopener"><span lang="en">MoMaInf on PyPI</span><span lang="zh">PyPI 运行时</span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5 M6 5h13v13"/></svg></a></h3>
+          <p><span lang="en">Use Python 3.10+ on Linux or macOS with Apple silicon. No Git checkout required.</span><span lang="zh">在 Linux 或搭载 Apple 芯片的 Mac 上使用 Python 3.10 及以上版本，无需克隆仓库。</span></p>
+        </div>
+        <div class="commands">
+          <pre><code>python -m pip install momainf
+momainf doctor</code></pre>
+          <button hidden aria-label="Copy installation commands" data-zh-label="复制安装命令"></button>
+        </div>
+      </div>
+      <p class="access"><span lang="en">Use your own content or request access to each library separately on ModelScope. After approval, set <code>MODELSCOPE_API_TOKEN</code> in your shell.</span><span lang="zh">你可以使用自己的内容，也可以在 ModelScope 分别申请所需的技能库和场景库。获批后，在终端设置环境变量 <code>MODELSCOPE_API_TOKEN</code>。</span></p>
+      <div class="resources">
+        <div>
+          <h3><a href="https://www.modelscope.ai/datasets/MoMaInf-Galaxy/MoMaInf-Skills" target="_blank" rel="noopener">MoMaInf-Skills<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5 M6 5h13v13"/></svg></a></h3>
+          <p><span lang="en">Find and inspect robot skills. Version 1.0.0 includes 53 active skills and 13 specification-only entries.</span><span lang="zh">检索机器人技能，查看参数与适用条件。v1.0.0 包含 53 个可用技能和 13 个仅提供规格的条目。</span></p>
+          <details>
+            <summary><span lang="en">Install skills</span><span lang="zh">安装技能库</span></summary>
+            <p><span lang="en">Use an empty skill directory. The check runs Python code from the library.</span><span lang="zh">请选择空的技能目录。检查时会执行库中的 Python 代码。</span></p>
+            <div class="commands">
+              <pre><code>momainf galaxy pull skills \
+  --repo MoMaInf-Galaxy/MoMaInf-Skills \
+  --revision v1.0.0 \
+  --file packs/skills.zip \
+  --sha256 22999bf812927b2dd3fce46cac8f34a884980b33a46772159fc8bfd4ece4d607
+momainf skills check
+momainf skills find --goal grasp</code></pre>
+              <button hidden aria-label="Copy skill commands" data-zh-label="复制技能库命令"></button>
+            </div>
+          </details>
+        </div>
+        <div>
+          <h3><a href="https://www.modelscope.ai/datasets/MoMaInf-Galaxy/MoMaInf-Scene" target="_blank" rel="noopener">MoMaInf-Scene<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5 M6 5h13v13"/></svg></a></h3>
+          <p><span lang="en">List available scenes and download the Kitchen environment. Robot models and Kitchen10 tasks are separate downloads.</span><span lang="zh">查看可用场景并下载 Kitchen 环境。机器人模型和 Kitchen10 评测任务需另行获取。</span></p>
+          <details>
+            <summary><span lang="en">Download Kitchen</span><span lang="zh">下载 Kitchen 场景</span></summary>
+            <div class="commands">
+              <pre><code>momainf scene fetch --list
+momainf scene fetch kitchen</code></pre>
+              <button hidden aria-label="Copy scene commands" data-zh-label="复制场景命令"></button>
+            </div>
+          </details>
+        </div>
       </div>
     </section>
 

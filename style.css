@@ -136,6 +136,71 @@ main h2 { font-size: clamp(42px,4.5vw,78px); line-height: 1.04; letter-spacing: 
 .shelf-nav .circle { background: #dedee2 }
 .shelf-nav .circle:hover { background: #d3d3d7 }
 
+/* Runtime and optional ModelScope libraries */
+.setup { border-bottom: 1px solid var(--line) }
+.runtime, .resources { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 6% }
+.runtime {
+  align-items: center; padding: clamp(32px,3.6vw,60px); margin-top: 40px; border-radius: 26px;
+  background: linear-gradient(115deg,#1d1d22,#121316); color: white;
+}
+.setup h3 { font-size: clamp(25px,2.2vw,36px); font-weight: 590; line-height: 1.2; letter-spacing: -.035em }
+.setup h3 a { display: inline-flex; align-items: center; gap: .24em }
+.setup h3 .ico { width: .76em; height: .76em }
+.setup h3 a:hover { text-decoration: underline; text-underline-offset: .15em; text-decoration-thickness: .055em }
+.setup p { font-size: clamp(17px,1.3vw,21px); letter-spacing: -.012em; color: var(--muted); text-wrap: pretty }
+.runtime p { color: #cdced3; max-width: 24em; margin-top: 10px }
+.setup code { font-family: ui-monospace, Menlo, monospace; overflow-wrap: anywhere }
+.setup .access { margin: 36px 0 30px; max-width: 48em }
+.access code { color: var(--ink); font-size: .9em }
+.resources > div { display: grid; grid-template-rows: subgrid; grid-row: span 3; row-gap: 0; min-width: 0 }
+.resources h3 + p { margin: 12px 0; max-width: 32em }
+.resources details { min-width: 0 }
+.resources summary { display: flex; align-items: center; gap: .55em; min-height: 44px; color: var(--blue); font-weight: 500; list-style: none }
+.resources summary::-webkit-details-marker { display: none }
+.resources summary::after { content: ""; width: .41em; height: .41em; transform: translateY(-2px) rotate(45deg); border: solid currentColor; border-width: 0 2px 2px 0 }
+.resources details[open] summary::after { transform: translateY(2px) rotate(225deg) }
+.resources summary:hover span { text-decoration: underline; text-underline-offset: 4px }
+.resources details p { font-size: 15px; margin-block: 5px 10px }
+.commands { position: relative; min-width: 0; background: var(--soft); border-radius: 15px; margin-top: 8px }
+.commands pre { font: 14px/1.75 ui-monospace, Menlo, monospace; padding: 18px 55px 18px 20px; white-space: pre-wrap; user-select: all }
+.resources pre { padding-right: 18px }
+.resources pre::before { content: ""; float: right; width: 34px; height: 1.6em }
+.runtime .commands { background: #ffffff0d; box-shadow: inset 0 0 0 1px #ffffff20; margin-top: 0 }
+.runtime pre { font-size: clamp(14px,1.22vw,20px); padding-block: 22px }
+.commands button { display: grid; place-items: center; position: absolute; top: 7px; right: 5px; width: 44px; height: 44px; border-radius: 50% }
+.commands button:hover { background: #81818b29 }
+.commands button.done { color: #177441 }
+.runtime button.done { color: #70ecb0 }
+.commands [role=status] { display: block; padding: 0 20px 14px; font-size: 14px }
+.commands [role=status]:empty { display: none }
+.commands .done + [role=status] { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%) }
+@media (min-width: 821px) and (max-width: 1000px) {
+  #links { gap: 17px }
+}
+@media (max-width: 880px) {
+  .runtime { grid-template-columns: 1fr; gap: 22px }
+  .runtime p { max-width: none }
+}
+@media (min-width: 681px) and (max-width: 930px) {
+  .resources pre { padding-inline: 12px; font-size: 12px }
+}
+@media (max-width: 680px) {
+  .setup .section-heading { flex-wrap: wrap; gap: 12px 16px }
+  .setup .section-heading a { font-size: 15px }
+  .runtime { margin-top: 24px; padding: 25px 20px; border-radius: 20px }
+  .setup .access { margin: 26px 0 }
+  .resources { grid-template-columns: 1fr; gap: 24px }
+  .resources > div + div { border-top: 1px solid var(--line); padding-top: 25px }
+  .resources h3 + p { margin: 8px 0 4px }
+  .commands pre { font-size: 13px; padding: 16px 46px 16px 14px }
+  .resources pre { padding-inline: 12px; font-size: clamp(11px,3.34vw,13px) }
+  .commands button { right: 0; top: 5px }
+}
+@media (max-width: 372px) {
+  .runtime { padding-inline: 12px }
+  .runtime pre { padding-left: 9px; font-size: 11.5px }
+}
+
 /* Citation and footer */
 .research article { margin-top: 40px; padding: clamp(30px,4vw,70px); border-radius: 26px; background: var(--soft) }
 .research h3 { font-size: clamp(26px,2.55vw,42px); font-weight: 590; line-height: 1.13; letter-spacing: -.033em; max-width: 29em; text-wrap: balance }

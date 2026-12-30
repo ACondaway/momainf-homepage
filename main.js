@@ -494,6 +494,54 @@
   });
   document.addEventListener('momainf:inspect', e => inspect(e.detail, scenes));
 
+  // Keep the displayed command, including the pinned digest, identical to the clipboard.
+  async function copyText(source, reveal) {
+    try {
+      await navigator.clipboard.writeText(source.textContent);
+      return true;
+    } catch {
+      reveal?.();
+      const range = document.createRange();
+      range.selectNodeContents(source);
+      getSelection().removeAllRanges();
+      getSelection().addRange(range);
+      return false;
+    }
+  }
+
+  for (const block of $$('.commands')) {
+    const button = $('button', block);
+    const icon = $('#copy .ico').cloneNode(true);
+    const tick = icon.cloneNode(false);
+    const path = document.createElementNS(tick.namespaceURI, 'path');
+    path.setAttribute('d', 'm4 12 5 5L20 6');
+    tick.append(path);
+    const message = document.createElement('span');
+    message.setAttribute('role', 'status');
+    block.append(message);
+    button.append(icon);
+    button.hidden = false;
+    let timer;
+    function reset() {
+      clearTimeout(timer);
+      button.classList.remove('done');
+      button.replaceChildren(icon);
+      message.textContent = '';
+    }
+    button.addEventListener('click', async () => {
+      reset();
+      if (await copyText($('code', block))) {
+        button.classList.add('done');
+        button.replaceChildren(tick);
+        message.textContent = text('Copied', '已复制');
+      } else {
+        message.textContent = text('Commands selected. Use Copy to save them.', '已选中命令，请手动复制。');
+      }
+      timer = setTimeout(reset, 3000);
+    });
+    document.addEventListener('momainf:language', reset);
+  }
+
   // Show, copy and download the same arXiv record.
   const copy = $('#copy');
   const bib = $('#bibtex');
@@ -509,16 +557,10 @@
   });
   copy.addEventListener('click', async () => {
     clearTimeout(confirmation);
-    try {
-      await navigator.clipboard.writeText(bib.textContent);
+    if (await copyText(bib, () => { $('.research details').open = true; })) {
       status.textContent = text('BibTeX copied.', '已复制 BibTeX。');
       confirmation = setTimeout(() => status.textContent = '', 2800);
-    } catch {
-      $('.research details').open = true;
-      const range = document.createRange();
-      range.selectNodeContents(bib);
-      getSelection().removeAllRanges();
-      getSelection().addRange(range);
+    } else {
       status.textContent = text('BibTeX selected. Use Copy to save it.', '已选中 BibTeX，请手动复制。');
     }
   });
