@@ -46,7 +46,7 @@
       menu.focus();
     }
   });
-  const anchors = $$('a', links);
+  const anchors = $$('a[href^="#"]', links);
   const sections = anchors.map(a => $(a.hash));
   function tracePosition() {
     const inGalaxy = $('.cosmos').getBoundingClientRect().top < innerHeight * .45;

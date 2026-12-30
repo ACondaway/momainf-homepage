@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Developer guide — MoMaInf</title>
+  <meta name="description" content="Install the MoMaInf Python runtime and explore how scenes, robots, skills and policies become simulation episodes, datasets and benchmark results.">
+  <link rel="canonical" href="https://acondaway.github.io/momainf-homepage/developers.html">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css?v=setup1">
+  <link rel="stylesheet" href="developers.css?v=004">
+  <script>
+    (() => {
+      let language = 'en';
+      try { if (localStorage.getItem('momainf-lang') === 'zh') language = 'zh'; } catch {}
+      document.documentElement.dataset.lang = language;
+      document.documentElement.lang = language === 'zh' ? 'zh-CN' : 'en';
+    })();
+  </script>
+  <script src="main.js?v=setup1" defer></script>
+  <script src="developers.js?v=004" defer></script>
+</head>
+<body class="guide">
+  <a class="skip" href="#contents"><span lang="en">Skip to contents</span><span lang="zh">跳到目录</span></a>
+  <header class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="./" aria-label="MoMaInf"><svg class="logo" viewBox="0 0 80 80" fill="none" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round"><path d="M13 31L35 15L57 31L69 23L47 7L35 15"/><path d="M69 23V57L57 65"/></g><g transform="translate(3 16)"><g fill="none" stroke="currentColor" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 49V15L27 32V40"/><path d="M54 49V15L37 32V40"/></g></g></svg>MoMaInf</a>
+      <a class="product" href="#architecture"><span lang="en">Developers</span><span lang="zh">开发者</span></a>
+      <div class="tools">
+        <button class="lang-toggle" aria-label="Switch to Chinese" data-zh-label="切换到英文"><svg class="ico globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><ellipse cx="12" cy="12" rx="4" ry="9.2"/><path d="M3 12h18M5 6.5q7 3 14 0M5 17.5q7-3 14 0"/></svg><span lang="en">中文</span><span lang="zh">EN</span></button>
+        <a class="button paper" href="https://pypi.org/project/momainf/">PyPI <svg class="ico ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5 M6 5h13v13"/></svg></a>
+      </div>
+    </div>
+  </header>
+  <div class="layout wrap">
+    <aside id="contents">
+      <button class="toc-btn" aria-controls="chapters" aria-expanded="false"><span><span lang="en">Contents</span><span lang="zh">目录</span></span><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+      <button class="search-btn" hidden aria-label="Search the guide" data-zh-label="搜索文档"><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0Z M15 15l6 6"/></svg><span lang="en">Search guide</span><span lang="zh">搜索文档</span><kbd>/</kbd></button>
+      <nav id="chapters" aria-label="Contents" data-zh-label="目录">
+        <div class="group"><span lang="en">Start here</span><span lang="zh">开始使用</span></div>
+<a href="#architecture"><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5z M2 12l10 5 10-5 M2 16l10 5 10-5"/></svg><span lang="en">Architecture</span><span lang="zh">架构概览</span></a>
+<a href="#install"><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z M7 9l3 3-3 3m6 0h4"/></svg><span lang="en">Installation</span><span lang="zh">安装运行时</span></a>
+<a href="#workspace"><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z M3 10h18"/></svg><span lang="en">Workspace</span><span lang="zh">工作区与资源</span></a>
+<div class="group"><span lang="en">Runtime</span><span lang="zh">仿真运行时</span></div>
+<a href="#scenes"><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7 12 2l9 5v10l-9 5-9-5Z M3 7l9 5 9-5M12 12v10"/></svg><span lang="en">Assets and scenes</span><span lang="zh">资产与场景</span></a>
+<a href="#robots"><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v4 M6 6h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z M8 11v2 M16 11v2 M9 21h6 M2 11v3 M22 11v3"/></svg><span lang="en">Robots and physics</span><span lang="zh">机器人与物理</span></a>
+<a href="#skills"><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6l-6 6 6 6M17 6l6 6-6 6M14 3l-4 18"/></svg><span lang="en">Robot skills</span><span lang="zh">机器人技能</span></a>
+<div class="group"><span lang="en">Workflows</span><span lang="zh">工作流程</span></div>
+<a href="#data"><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6c0-5 16-5 16 0s-16 5-16 0v12c0 5 16 5 16 0V6M4 12c0 5 16 5 16 0"/></svg><span lang="en">Data and training</span><span lang="zh">数据与训练</span></a>
+<a href="#benchmark"><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h17 M8 16v-5 M13 16V5 M18 16V8"/></svg><span lang="en">Benchmarks</span><span lang="zh">任务与评测</span></a>
+<a href="#sandbox"><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3.5 5v6Q4 18 12 22q8-4 8.5-11V5Z M8.5 12l2.3 2.3L16 9"/></svg><span lang="en">Sandbox</span><span lang="zh">策略沙盒</span></a>
+<div class="group"><span lang="en">Reference</span><span lang="zh">开发参考</span></div>
+<a href="#modules"><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V5h12v4 M4 15h5v5H4z M15 15h5v5h-5z M6.5 15v-3h11v3 M12 12V5"/></svg><span lang="en">Source map</span><span lang="zh">源码索引</span></a>
+      </nav>
+    </aside>
+    <main>
+      <section id="architecture" aria-labelledby="head-architecture">
+        <div class="version">MoMaInf <span>0.0.4</span></div>
+        <h1 id="head-architecture"><span lang="en">Developer guide.</span><span lang="zh">开发者指南。</span></h1>
+        <p class="intro-doc"><span lang="en">Follow one simulation episode from a scene and a robot to recorded data and an evaluation result.</span><span lang="zh">从一个仿真回合出发，了解场景与机器人如何组合，以及系统如何记录数据、评测策略。</span></p>
+        <div class="hero-links">
+          <a class="button" href="#install"><span lang="en">Get started</span><span lang="zh">快速开始</span><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></a>
+          <a class="link" href="#modules"><span lang="en">Explore the source</span><span lang="zh">查看源码索引</span><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+        </div>
+        <figure class="flow">
+          <figcaption><span lang="en">Episode architecture</span><span lang="zh">回合架构</span><small><span lang="en">Select a component to inspect it.</span><span lang="zh">选择模块以查看说明。</span></small></figcaption>
+          <div class="network" role="group" aria-label="Episode components" data-zh-label="回合组件">
+            <svg class="wires" viewBox="0 0 1000 300" preserveAspectRatio="none" fill="none" aria-hidden="true">
+              <path d="M200 50H270Q310 50 310 100V169Q310 202 350 202H450 M200 150H270Q310 150 310 176Q310 202 350 202 M200 250H270Q310 250 310 222Q310 202 350 202 M500 60V184 M550 202H630Q680 202 680 152V126Q680 76 730 76H800 M630 202H800"/>
+              <path class="trace" d="M200 50H270Q310 50 310 100V169Q310 202 350 202H450 M200 250H270Q310 250 310 222Q310 202 350 202 M500 60V184 M550 202H630Q680 202 680 152V126Q680 76 730 76H800 M630 202H800"/>
+            </svg>
+            <button class="node n-scene" aria-controls="panel-scene" aria-pressed="false"><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7 12 2l9 5v10l-9 5-9-5Z M3 7l9 5 9-5M12 12v10"/></svg><span lang="en">SceneSpec</span><span lang="zh">SceneSpec</span></button>
+<button class="node n-robot" aria-controls="panel-robot" aria-pressed="false"><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v4 M6 6h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z M8 11v2 M16 11v2 M9 21h6 M2 11v3 M22 11v3"/></svg><span lang="en">Robot bundle</span><span lang="zh">机器人模型包</span></button>
+<button class="node n-task" aria-controls="panel-task" aria-pressed="false"><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5z M8 8h8 M8 12h8 M8 16h4"/></svg><span lang="en">TaskSpec</span><span lang="zh">TaskSpec</span></button>
+<button class="node n-policy" aria-controls="panel-policy" aria-pressed="false"><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h6m4 0h8M3 12h11m4 0h3M3 18h3m4 0h11 M9 4v4h4V4zM14 10v4h4v-4zM6 16v4h4v-4z"/></svg><span lang="en">Skill or policy</span><span lang="zh">技能或策略</span></button>
+<button class="node n-session" aria-controls="panel-session" aria-pressed="true"><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5z M2 12l10 5 10-5 M2 16l10 5 10-5"/></svg><span lang="en">NativeSession</span><span lang="zh">NativeSession</span></button>
+<button class="node n-recorder" aria-controls="panel-recorder" aria-pressed="false"><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6c0-5 16-5 16 0s-16 5-16 0v12c0 5 16 5 16 0V6M4 12c0 5 16 5 16 0"/></svg><span lang="en">Data 2.0</span><span lang="zh">Data 2.0</span></button>
+<button class="node n-score" aria-controls="panel-score" aria-pressed="false"><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h17 M8 16v-5 M13 16V5 M18 16V8"/></svg><span lang="en">Evaluator</span><span lang="zh">评测器</span></button>
+          </div>
+          <div class="node-info" aria-live="polite"><div id="panel-scene" hidden><a href="#scenes"><code>src/momainf/scenes/package.py</code><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a><p><span lang="en">The scene package supplies a room, its physical objects and their initial state. The same room can host multiple tasks.</span><span lang="zh">场景包保留房间、物体、物理属性与初始状态。同一个房间可以承载多项任务。</span></p></div>
+<div id="panel-robot" hidden><a href="#robots"><code>src/momainf/robots/bundle.py</code><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a><p><span lang="en">The robot bundle provides the model, joint and actuator names, cameras and control configuration for the selected robot.</span><span lang="zh">机器人模型包提供模型、关节与执行器名称、相机和控制配置。</span></p></div>
+<div id="panel-task" hidden><a href="#benchmark"><code>src/momainf/benchmark/spec.py</code><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a><p><span lang="en">A task selects a scene by its content hash and defines object bindings, initial conditions and the rules for success.</span><span lang="zh">任务通过内容哈希锁定场景版本，并定义物体绑定、初始条件和成功判据。</span></p></div>
+<div id="panel-policy" hidden><a href="#skills"><code>src/momainf/skills/invoker.py</code><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a><p><span lang="en">A skill can operate on a live session. In benchmark runs, the policy adapter takes observations and returns commands.</span><span lang="zh">技能可以直接在会话中执行。评测时，策略适配器接收观测并返回控制指令。</span></p></div>
+<div id="panel-session"><a href="#robots"><code>src/momainf/envs/native_session.py</code><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a><p><span lang="en">The runner composes the scene and robot for one seed. The session advances physics and exposes state to the recorder and evaluator.</span><span lang="zh">运行器依据随机种子组合场景和机器人。会话推进物理仿真，记录器与评测器从中读取状态。</span></p></div>
+<div id="panel-recorder" hidden><a href="#data"><code>src/momainf/data/recording/</code><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a><p><span lang="en">The recorder samples robot state, actions and camera frames. Its recording profile determines which channels are available.</span><span lang="zh">记录器采集机器人状态、动作与相机帧。每个机器人声明的记录配置决定具体通道。</span></p></div>
+<div id="panel-score" hidden><a href="#benchmark"><code>src/momainf/benchmark/evaluator.py</code><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a><p><span lang="en">The evaluator checks stage progress, violations and the time that the goal state remains stable. The runner saves the episode result.</span><span lang="zh">评测器检查阶段进度、违规事件和目标状态的持续时间。运行器将结果保存到回合目录。</span></p></div></div>
+        </figure>
+</section>
+<section id="install" aria-labelledby="head-install">
+<h2 id="head-install"><span lang="en">Installation</span><span lang="zh">安装运行时</span></h2>
+<p><span lang="en">Start in a new Python 3.10+ environment on Linux or a Mac with Apple silicon. The <a href="https://pypi.org/project/momainf/">PyPI runtime</a> includes the CLI, Python APIs, physics and rendering backends, and local web app.</span><span lang="zh">在 Linux 或搭载 Apple 芯片的 Mac 上新建 Python 3.10 及以上环境。<a href="https://pypi.org/project/momainf/">PyPI 运行时</a>包含命令行工具、Python 接口、物理与渲染后端及本地网页应用。</span></p>
+<div class="example"><div class="caption">Shell<span class="feedback" role="status"></span><button hidden aria-label="Copy code" data-zh-label="复制代码"><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10q0-2 2-2h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2z M15 5q0-2-2-2H5q-2 0-2 2v8q0 2 2 2"/></svg><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg></button></div><pre tabindex="0"><code>python -m pip install momainf==0.0.4
+python -m pip check
+momainf doctor
+momainf info</code></pre></div>
+<p><span lang="en"><code>doctor</code> checks your environment and available backends. <code>info</code> shows the workspace and detected models. If your shell cannot find the CLI, run <code>python -m momainf doctor</code>.</span><span lang="zh"><code>doctor</code> 检查环境与可用后端，<code>info</code> 显示工作区和已发现的模型。如果终端找不到命令，可执行 <code>python -m momainf doctor</code>。</span></p>
+<h3><span lang="en">Choose a renderer</span><span lang="zh">选择渲染器</span></h3>
+<p><span lang="en">The Linux x86_64 wheel for glibc 2.35+ and CPython 3.10–3.13 installs OVRTX by default. Allow about 1.5 GB for the download and access to <code>pypi.nvidia.com</code>. With a visible NVIDIA GPU and the required packages, MoMaInf selects RTX. Otherwise it selects the MuJoCo renderer.</span><span lang="zh">Linux x86_64 专用安装包在 glibc 2.35 及以上、CPython 3.10–3.13 环境中默认安装 OVRTX。下载量约 1.5 GB，需要访问 <code>pypi.nvidia.com</code>。检测到可见的 NVIDIA GPU 且依赖齐全时，MoMaInf 默认选择 RTX，其他情况下选择 MuJoCo 渲染器。</span></p>
+<p><span lang="en">For the universal wheel on compatible hardware, install <code>momainf[ovrtx]</code>. Passing <code>--renderer ovrtx</code> explicitly makes initialization errors visible. Physics and rendering are independent choices.</span><span lang="zh">在兼容硬件上使用通用安装包时，可安装 <code>momainf[ovrtx]</code>。显式指定 <code>--renderer ovrtx</code> 后，初始化失败会直接报错。物理后端与渲染后端可以分别选择。</span></p>
+</section>
+<section id="workspace" aria-labelledby="head-workspace">
+<h2 id="head-workspace"><span lang="en">Workspace and libraries</span><span lang="zh">工作区与资源库</span></h2>
+<p><span lang="en">With a wheel install, the default workspace is <code>~/.momainf</code>. An editable install uses its checkout. Choose a new directory to isolate this walkthrough. Keep the same shell for subsequent commands.</span><span lang="zh">通过 pip 安装时，默认工作区为 <code>~/.momainf</code>，可编辑安装则默认使用源码目录。下面新建独立工作区。后续命令请在同一个终端中执行。</span></p>
+<div class="example"><div class="caption">Shell<span class="feedback" role="status"></span><button hidden aria-label="Copy code" data-zh-label="复制代码"><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10q0-2 2-2h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2z M15 5q0-2-2-2H5q-2 0-2 2v8q0 2 2 2"/></svg><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg></button></div><pre tabindex="0"><code>export MOMAINF_ROOT="$HOME/momainf-projects/lab"
+mkdir -p "$MOMAINF_ROOT"
+momainf galaxy list
+momainf skills list --json
+momainf bench list --json</code></pre></div>
+<p><span lang="en">Both JSON commands return <code>[]</code> in an empty workspace. You can point each part of the runtime at an existing directory with these environment variables.</span><span lang="zh">全新工作区中，后两条命令都返回 <code>[]</code>。已有资源可通过下方环境变量分别指定目录。</span></p>
+<dl class="paths">
+<div><dt><code>MOMAINF_ASSETS</code></dt><dd><span lang="en">The store containing <code>assets/</code>, <code>scenes/</code>, <code>robots/</code> and <code>sensors/</code>.</span><span lang="zh">包含 <code>assets/</code>、<code>scenes/</code>、<code>robots/</code> 和 <code>sensors/</code> 的资产库。</span></dd></div>
+<div><dt><code>MOMAINF_SKILL_LIBRARY</code></dt><dd><span lang="en">The parent of skill folders containing <code>skill.py</code> and <code>metadata.yaml</code>.</span><span lang="zh">每个子目录代表一项技能，包含 <code>skill.py</code> 和 <code>metadata.yaml</code>。</span></dd></div>
+<div><dt><code>MOMAINF_BENCHMARKS</code></dt><dd><span lang="en">The directory containing <code>momainf_bench/tasks/</code>.</span><span lang="zh">包含 <code>momainf_bench/tasks/</code> 的目录。</span></dd></div>
+<div><dt><code>MOMAINF_CATALOG</code></dt><dd><span lang="en">Search indexes and metadata for assets and floor plans.</span><span lang="zh">资产和户型的检索索引及元数据。</span></dd></div>
+</dl>
+<h3><span lang="en">Get the reference libraries</span><span lang="zh">获取参考资源</span></h3>
+<p><span lang="en">Request access separately for each ModelScope dataset you need. After approval, set <code>MODELSCOPE_API_TOKEN</code> in your shell using the approved account. If the CLI returns 403 or 404, check both the token and the dataset approval.</span><span lang="zh">按需在 ModelScope 分别申请两个数据集的访问权限。获批后，在终端中将本人账号的令牌设为 <code>MODELSCOPE_API_TOKEN</code>。遇到 403 或 404 时，请核对令牌及对应数据集的访问权限。</span></p>
+<p><span lang="en"><a href="https://www.modelscope.ai/datasets/MoMaInf-Galaxy/MoMaInf-Skills">MoMaInf-Skills v1.0.0</a> includes 53 active skills and 13 specification-only entries. Install into an empty skill directory. Only check trusted libraries because inspection can execute Python code.</span><span lang="zh"><a href="https://www.modelscope.ai/datasets/MoMaInf-Galaxy/MoMaInf-Skills">MoMaInf-Skills v1.0.0</a> 包含 53 个可用技能和 13 个仅定义规格的条目。请选择空的技能目录。检查时可能执行 Python 代码，请只加载可信来源的技能。</span></p>
+<div class="example"><div class="caption">Shell<span class="feedback" role="status"></span><button hidden aria-label="Copy code" data-zh-label="复制代码"><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10q0-2 2-2h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2z M15 5q0-2-2-2H5q-2 0-2 2v8q0 2 2 2"/></svg><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg></button></div><pre tabindex="0"><code>momainf galaxy pull skills --repo MoMaInf-Galaxy/MoMaInf-Skills \
+  --revision v1.0.0 --file packs/skills.zip \
+  --sha256 22999bf812927b2dd3fce46cac8f34a884980b33a46772159fc8bfd4ece4d607
+momainf skills check
+momainf skills find --goal grasp</code></pre></div>
+<p><span lang="en"><a href="https://www.modelscope.ai/datasets/MoMaInf-Galaxy/MoMaInf-Scene">MoMaInf-Scene</a> supplies the Kitchen environment. Robot models and Kitchen10 task definitions are separate resources.</span><span lang="zh"><a href="https://www.modelscope.ai/datasets/MoMaInf-Galaxy/MoMaInf-Scene">MoMaInf-Scene</a> 提供 Kitchen 环境。机器人模型和 Kitchen10 任务定义需要另行准备。</span></p>
+<div class="example"><div class="caption">Shell<span class="feedback" role="status"></span><button hidden aria-label="Copy code" data-zh-label="复制代码"><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10q0-2 2-2h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2z M15 5q0-2-2-2H5q-2 0-2 2v8q0 2 2 2"/></svg><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg></button></div><pre tabindex="0"><code>momainf scene fetch --list
+momainf scene fetch kitchen
+momainf scene list</code></pre></div>
+</section>
+<section id="scenes" aria-labelledby="head-scenes">
+<h2 id="head-scenes"><span lang="en">Assets and scenes</span><span lang="zh">资产与场景</span></h2>
+<p><span lang="en">An <strong>AssetSpec 2.1</strong> package describes an object and its physical properties. Try the three small examples included with the runtime. This script imports them into a temporary store and prints each asset key.</span><span lang="zh"><strong>AssetSpec 2.1</strong> 描述单个物体及其物理属性。下面的脚本将运行时自带的三个小型样例导入临时资产库，并输出各自的资产标识。</span></p>
+<div class="example"><div class="caption">Python<span class="feedback" role="status"></span><button hidden aria-label="Copy code" data-zh-label="复制代码"><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10q0-2 2-2h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2z M15 5q0-2-2-2H5q-2 0-2 2v8q0 2 2 2"/></svg><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg></button></div><pre tabindex="0"><code>from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from momainf.assets.importing import import_asset
+from momainf.core.paths import resource_dir
+
+samples = resource_dir("examples") / "contributions"
+with TemporaryDirectory() as store:
+    for name in ("rigid_block", "hinged_fixture", "button_latch"):
+        asset = import_asset(samples / name, store=Path(store))
+        print(asset["key"])</code></pre></div>
+<p><span lang="en">A <strong>SceneSpec 1.1</strong> package preserves the complete environment, including joints, collision geometry and initial state. The robot joins at episode setup. This lets multiple tasks share one room and lets you change robots independently.</span><span lang="zh"><strong>SceneSpec 1.1</strong> 保留整个环境，包括关节、碰撞几何与初始状态。机器人在准备回合时才加入，因此多项任务可复用同一房间，机器人也能独立替换。</span></p>
+<h3><span lang="en">Package a local environment</span><span lang="zh">打包本地环境</span></h3>
+<p><span lang="en">Replace the first path with a robot-free MJCF file whose dependencies resolve locally. Verify that the package compiles, then render a preview.</span><span lang="zh">将第一行路径替换为不含机器人且依赖完整的本地 MJCF 文件。打包后先检查场景能否编译，再渲染预览。</span></p>
+<div class="example"><div class="caption">Shell<span class="feedback" role="status"></span><button hidden aria-label="Copy code" data-zh-label="复制代码"><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10q0-2 2-2h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2z M15 5q0-2-2-2H5q-2 0-2 2v8q0 2 2 2"/></svg><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg></button></div><pre tabindex="0"><code>momainf scene package /path/to/room.xml --name workshop --out output/workshop
+momainf scene verify output/workshop --compile
+momainf scene render output/workshop --out output/preview</code></pre></div>
+<p><span lang="en">Use <code>momainf app serve</code> to open the local workspace for inspecting assets, reviewing room layouts and configuring robots. The first launch downloads Three.js modules.</span><span lang="zh">运行 <code>momainf app serve</code> 启动本地应用，查看资产、检查场景布局并配置机器人。首次启动需要下载 Three.js 模块。</span></p>
+</section>
+<section id="robots" aria-labelledby="head-robots">
+<h2 id="head-robots"><span lang="en">Robots and physics</span><span lang="zh">机器人与物理</span></h2>
+<p><span lang="en">The runtime ships robot adapters. To simulate a robot, import its complete <strong>Robot Bundle 2.0</strong>, which contains the MJCF, meshes, descriptor and control configuration. For Sharpa D01, replace the path below with your bundle directory.</span><span lang="zh">运行时提供机器人适配器。实际仿真还需要包含 MJCF、网格、描述文件和控制配置的完整 <strong>Robot Bundle 2.0</strong>。以 Sharpa D01 为例，请将路径替换为本地模型包目录。</span></p>
+<div class="example"><div class="caption">Shell<span class="feedback" role="status"></span><button hidden aria-label="Copy code" data-zh-label="复制代码"><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10q0-2 2-2h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2z M15 5q0-2-2-2H5q-2 0-2 2v8q0 2 2 2"/></svg><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg></button></div><pre tabindex="0"><code>momainf robot list
+momainf assets import /path/to/complete_bundle --validate-only
+momainf assets import /path/to/complete_bundle
+momainf bench action-spec --robot d01_sharpa_wave --check</code></pre></div>
+<p><span lang="en">For each seed, <code>benchmark.runner.compose_scene</code> combines the scene, robot and initial placements. <code>NativeSession</code> owns simulation time. A planner proposes a trajectory and the controller maps its named coordinates to the robot’s actuators.</span><span lang="zh">每个随机种子对应一组初始布局。<code>benchmark.runner.compose_scene</code> 将布局、场景与机器人组合起来，<code>NativeSession</code> 统一推进仿真时间。规划器给出轨迹，控制器按名称将轨迹坐标映射到执行器。</span></p>
+<figure class="timing">
+  <figcaption><span lang="en">Default sampling rates</span><span lang="zh">默认采样频率</span></figcaption>
+  <div><span><span lang="en">Physics</span><span lang="zh">物理仿真</span></span><b>600 Hz</b><svg aria-hidden="true" viewBox="0 0 604 26" preserveAspectRatio="none"><path d="M2 13H602"/><path class="tick" d="M2 4v18"/><path class="tick" d="M12 4v18"/><path class="tick" d="M22 4v18"/><path class="tick" d="M32 4v18"/><path class="tick" d="M42 4v18"/><path class="tick" d="M52 4v18"/><path class="tick" d="M62 4v18"/><path class="tick" d="M72 4v18"/><path class="tick" d="M82 4v18"/><path class="tick" d="M92 4v18"/><path class="tick" d="M102 4v18"/><path class="tick" d="M112 4v18"/><path class="tick" d="M122 4v18"/><path class="tick" d="M132 4v18"/><path class="tick" d="M142 4v18"/><path class="tick" d="M152 4v18"/><path class="tick" d="M162 4v18"/><path class="tick" d="M172 4v18"/><path class="tick" d="M182 4v18"/><path class="tick" d="M192 4v18"/><path class="tick" d="M202 4v18"/><path class="tick" d="M212 4v18"/><path class="tick" d="M222 4v18"/><path class="tick" d="M232 4v18"/><path class="tick" d="M242 4v18"/><path class="tick" d="M252 4v18"/><path class="tick" d="M262 4v18"/><path class="tick" d="M272 4v18"/><path class="tick" d="M282 4v18"/><path class="tick" d="M292 4v18"/><path class="tick" d="M302 4v18"/><path class="tick" d="M312 4v18"/><path class="tick" d="M322 4v18"/><path class="tick" d="M332 4v18"/><path class="tick" d="M342 4v18"/><path class="tick" d="M352 4v18"/><path class="tick" d="M362 4v18"/><path class="tick" d="M372 4v18"/><path class="tick" d="M382 4v18"/><path class="tick" d="M392 4v18"/><path class="tick" d="M402 4v18"/><path class="tick" d="M412 4v18"/><path class="tick" d="M422 4v18"/><path class="tick" d="M432 4v18"/><path class="tick" d="M442 4v18"/><path class="tick" d="M452 4v18"/><path class="tick" d="M462 4v18"/><path class="tick" d="M472 4v18"/><path class="tick" d="M482 4v18"/><path class="tick" d="M492 4v18"/><path class="tick" d="M502 4v18"/><path class="tick" d="M512 4v18"/><path class="tick" d="M522 4v18"/><path class="tick" d="M532 4v18"/><path class="tick" d="M542 4v18"/><path class="tick" d="M552 4v18"/><path class="tick" d="M562 4v18"/><path class="tick" d="M572 4v18"/><path class="tick" d="M582 4v18"/><path class="tick" d="M592 4v18"/><path class="tick" d="M602 4v18"/></svg></div>
+<div><span><span lang="en">Control and state</span><span lang="zh">控制与状态</span></span><b>60 Hz</b><svg aria-hidden="true" viewBox="0 0 604 26" preserveAspectRatio="none"><path d="M2 13H602"/><path class="tick" d="M2 4v18"/><path class="tick" d="M102 4v18"/><path class="tick" d="M202 4v18"/><path class="tick" d="M302 4v18"/><path class="tick" d="M402 4v18"/><path class="tick" d="M502 4v18"/><path class="tick" d="M602 4v18"/></svg></div>
+<div><span><span lang="en">Camera capture</span><span lang="zh">相机采集</span></span><b>30 Hz</b><svg aria-hidden="true" viewBox="0 0 604 26" preserveAspectRatio="none"><path d="M2 13H602"/><path class="tick" d="M2 4v18"/><path class="tick" d="M202 4v18"/><path class="tick" d="M402 4v18"/><path class="tick" d="M602 4v18"/></svg></div>
+  <small><span lang="en">100 ms of simulation time. Ten physics steps produce one control tick. Every second tick captures a new image.</span><span lang="zh">图中为 100 毫秒仿真时间。每 10 个物理步对应一次控制更新，每两次控制更新采集一张新图像。</span></small>
+</figure>
+<p><span lang="en">CPU MuJoCo is the default physics backend. D01 grasping with tactile recording also needs the sensor assets and <code>python -m pip install "momainf[tactile]"</code>.</span><span lang="zh">物理后端默认为 CPU MuJoCo。采集 D01 抓取的触觉数据还需准备传感器资产，并运行 <code>python -m pip install "momainf[tactile]"</code>。</span></p>
+</section>
+<section id="skills" aria-labelledby="head-skills">
+<h2 id="head-skills"><span lang="en">Robot skills</span><span lang="zh">机器人技能</span></h2>
+<p><span lang="en">The <code>momainf.skills</code> API uses metadata to find a skill and loads its Python implementation when you invoke it. Try this standalone example in an empty environment. It passes a simulated sensor value through the skill interface without any downloaded models.</span><span lang="zh"><code>momainf.skills</code> 通过元数据检索技能，调用时加载对应的 Python 实现。下面的独立示例通过技能接口传递一个模拟传感器读数，无需下载模型。</span></p>
+<div class="example"><div class="caption">Python<span class="feedback" role="status"></span><button hidden aria-label="Copy code" data-zh-label="复制代码"><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10q0-2 2-2h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2z M15 5q0-2-2-2H5q-2 0-2 2v8q0 2 2 2"/></svg><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg></button></div><pre tabindex="0"><code>import os
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+
+from momainf import skills
+
+code = """from momainf.core.interfaces import SkillResult
+
+class Skill:
+    def execute(self, session):
+        return SkillResult.success(observation=session["reading"])
+"""
+metadata = {
+    "name_en": "Read sensor",
+    "ownership": {
+        "family": "sense",
+        "category": "composite",
+        "embodiments": ["custom_robot"],
+    },
+    "discovery": {"goals": ["inspect"]},
+}
+
+with TemporaryDirectory() as library, patch.dict(
+    os.environ, {"MOMAINF_SKILL_LIBRARY": library}
+):
+    skills.write_skill("read_sensor", code, metadata)
+    print(skills.find_skills(goal="inspect")[0]["skill_id"])
+    result = skills.invoke("read_sensor", {"reading": 42}, robot="custom_robot")
+    assert result.ok and result.metrics["observation"] == 42</code></pre></div>
+<p><span lang="en">Expected output is <code>read_sensor</code>. The assertion checks that the result carries the value <code>42</code>. A persistent skill directory contains <code>skill.py</code>, <code>metadata.yaml</code> and <code>CHANGELOG.md</code>. Use <code>momainf skills versions</code> to inspect its history.</span><span lang="zh">预期输出为 <code>read_sensor</code>。断言检查返回值是否为 <code>42</code>。持久化技能目录中含有 <code>skill.py</code>、<code>metadata.yaml</code> 和 <code>CHANGELOG.md</code>。通过 <code>momainf skills versions</code> 可查看历史版本。</span></p>
+<h3><span lang="en">Coding Agent workflows</span><span lang="zh">编程 Agent 工作流</span></h3>
+<p><span lang="en">AutoBench is a workflow guide in <code>.agents/skills/</code>. If you have a trusted source checkout, run these commands from your target project to copy the guide there. Robot policies remain in the separate skill library.</span><span lang="zh">AutoBench 是 <code>.agents/skills/</code> 下的工作流指南。已有可信源码副本时，可从目标项目目录执行以下命令，将指南复制到该项目。机器人策略则由独立的技能库管理。</span></p>
+<div class="example"><div class="caption">Shell<span class="feedback" role="status"></span><button hidden aria-label="Copy code" data-zh-label="复制代码"><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10q0-2 2-2h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2z M15 5q0-2-2-2H5q-2 0-2 2v8q0 2 2 2"/></svg><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg></button></div><pre tabindex="0"><code>momainf agent list --source /path/to/MoMaInf
+momainf agent install autobench --source /path/to/MoMaInf</code></pre></div>
+</section>
+<section id="data" aria-labelledby="head-data">
+<h2 id="head-data"><span lang="en">Data and training</span><span lang="zh">数据与训练</span></h2>
+<p><span lang="en">To plan a reference episode, install the skill library and supply the Kitchen10 task pack. Replace the ZIP path with your local archive. A dry run resolves the requested task, skill and seed before simulation.</span><span lang="zh">要规划一次参考回合，请先安装技能库，并将下面的 ZIP 路径替换为本地 Kitchen10 任务包。预演会解析任务、技能和种子，不会推进物理仿真。</span></p>
+<div class="example"><div class="caption">Shell<span class="feedback" role="status"></span><button hidden aria-label="Copy code" data-zh-label="复制代码"><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10q0-2 2-2h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2z M15 5q0-2-2-2H5q-2 0-2 2v8q0 2 2 2"/></svg><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg></button></div><pre tabindex="0"><code>momainf galaxy pull benchmarks --source /path/to/kitchen10.zip
+momainf bench list
+momainf collect --tasks L1_kt_bowl_to_microwave \
+  --robots d01_sharpa_wave --skill grasp --seeds 0 --dry-run</code></pre></div>
+<p><span lang="en">For a recorded run, provide the matching Kitchen scene, D01 bundle and sensors. Remove <code>--dry-run</code> and pass <code>--out output/collect/kitchen</code>. The collector writes per-seed episodes under <code>episodes/</code> and combines compatible recordings under <code>dataset/</code>.</span><span lang="zh">实际采集还需对应版本的 Kitchen 场景、D01 模型包与传感器。移除 <code>--dry-run</code>，添加 <code>--out output/collect/kitchen</code>。采集器按种子将回合写入 <code>episodes/</code>，再将格式兼容的数据合并到 <code>dataset/</code>。</span></p>
+<h3><span lang="en">Read a Data 2.0 episode</span><span lang="zh">读取 Data 2.0 回合</span></h3>
+<p><span lang="en">Each Parquet row pairs the observed state with the control that produced it. Video follows the same row count, reusing the last camera frame between captures. For next-action prediction at row <code>t</code>, read the valid reference from row <code>t + 1</code> in the same episode.</span><span lang="zh">Parquet 的每一行将观测状态与产生它的控制量配对。视频帧数和数据行数一致，相机两次采集之间复用上一帧。训练下一步动作预测时，在同一回合中将第 <code>t</code> 行观测与第 <code>t + 1</code> 行有效参考指令对齐。</span></p>
+<dl class="paths">
+<div><dt><code>action.reference</code></dt><dd><span lang="en">Controller target before compensation and clipping. Check <code>action.reference.valid</code> before use.</span><span lang="zh">补偿和限幅前的控制目标。使用前检查 <code>action.reference.valid</code>。</span></dd></div>
+<div><dt><code>action</code></dt><dd><span lang="en">The control vector applied to MuJoCo actuators, captured from <code>MjData.ctrl</code>.</span><span lang="zh">来自 <code>MjData.ctrl</code> 的执行器实际控制向量。</span></dd></div>
+</dl>
+<p><span lang="en">Choose a merged dataset directory for a single recording schema. Audit it, then train a behaviour cloning baseline using proprioception. The output directory must be new or empty.</span><span lang="zh">选择对应单一记录格式的合并数据目录。先检查数据，再用本体感知训练行为克隆基线。输出目录应为新目录或空目录。</span></p>
+<div class="example"><div class="caption">Shell<span class="feedback" role="status"></span><button hidden aria-label="Copy code" data-zh-label="复制代码"><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10q0-2 2-2h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2z M15 5q0-2-2-2H5q-2 0-2 2v8q0 2 2 2"/></svg><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg></button></div><pre tabindex="0"><code>python -m pip install "momainf[train]"
+momainf data audit /path/to/dataset
+momainf train --dataset /path/to/dataset --view proprio --out output/bc</code></pre></div>
+</section>
+<section id="benchmark" aria-labelledby="head-benchmark">
+<h2 id="head-benchmark"><span lang="en">Benchmarks</span><span lang="zh">任务与评测</span></h2>
+<p><span lang="en">A task YAML file defines a goal, a pinned scene version, object bindings, seeded initial conditions and success criteria. Inspect a task from the installed Kitchen10 pack before running it.</span><span lang="zh">任务 YAML 文件定义目标、场景版本、物体绑定、初始条件与成功标准。运行前可先查看已安装的 Kitchen10 任务。</span></p>
+<div class="example"><div class="caption">Python<span class="feedback" role="status"></span><button hidden aria-label="Copy code" data-zh-label="复制代码"><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10q0-2 2-2h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2z M15 5q0-2-2-2H5q-2 0-2 2v8q0 2 2 2"/></svg><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg></button></div><pre tabindex="0"><code>from momainf import benchmark
+
+task = benchmark.load_task("L1_kt_bowl_to_microwave")
+print(task.id, task.scene["name"])
+print(task.scene["content_sha256"])</code></pre></div>
+<p><span lang="en">The runner checks that the task and scene hashes agree. The evaluator then tracks stage predicates, tests for violations and checks whether the final state remains stable for the required duration. A completed skill call alone cannot establish task success.</span><span lang="zh">运行器核对任务引用的场景哈希与本地场景版本。评测器依次跟踪阶段条件、检查违规事件，并确认最终状态维持了规定时长。技能执行结束后，任务是否成功仍要依照这些条件判定。</span></p>
+<h3><span lang="en">Evaluate a checkpoint</span><span lang="zh">评测模型检查点</span></h3>
+<p><span lang="en">Use a compatible checkpoint trained on the same recording schema and robot. The following command selects the validation split. Compare policies with the same task definition, scene hash and seeds.</span><span lang="zh">使用相同机器人和数据格式下训练的兼容检查点。以下命令选择验证集。比较策略时，请固定任务定义、场景哈希与评测种子。</span></p>
+<div class="example"><div class="caption">Shell<span class="feedback" role="status"></span><button hidden aria-label="Copy code" data-zh-label="复制代码"><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10q0-2 2-2h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2z M15 5q0-2-2-2H5q-2 0-2 2v8q0 2 2 2"/></svg><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg></button></div><pre tabindex="0"><code>momainf eval --robot d01_sharpa_wave \
+  --tasks L1_kt_bowl_to_microwave --policy bc:output/bc \
+  --split val --out output/eval/validation</code></pre></div>
+</section>
+<section id="sandbox" aria-labelledby="head-sandbox">
+<h2 id="head-sandbox"><span lang="en">Sandbox</span><span lang="zh">策略沙盒</span></h2>
+<p><span lang="en">For a remote policy, the operator selects the tasks, seeds, cameras, time limits and output directory. The evaluator retains the simulator state. The policy host receives observations over WebSocket and sends back actions.</span><span lang="zh">评测远程策略时，运行方指定任务、种子、相机、时限与输出目录。评测端保管仿真状态，策略端通过 WebSocket 接收观测并返回动作。</span></p>
+<figure class="exchange">
+  <div><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3.5 5v6Q4 18 12 22q8-4 8.5-11V5Z M8.5 12l2.3 2.3L16 9"/></svg><strong><span lang="en">Evaluator</span><span lang="zh">评测端</span></strong><code>sandbox/</code></div>
+  <div class="arrows"><span><span lang="en">Observations</span><span lang="zh">观测</span></span><i></i><i></i><span><span lang="en">Actions</span><span lang="zh">动作</span></span></div>
+  <div><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h6m4 0h8M3 12h11m4 0h3M3 18h3m4 0h11 M9 4v4h4V4zM14 10v4h4v-4zM6 16v4h4v-4z"/></svg><strong><span lang="en">Policy host</span><span lang="zh">策略端</span></strong><code>bench-client</code></div>
+</figure>
+<p><span lang="en">Prepare a trusted operator configuration and a running policy endpoint first. Set the configuration’s <code>out</code> field to a new directory. After the run, verify that directory.</span><span lang="zh">先准备可信的运行配置并启动策略服务。配置中的 <code>out</code> 应指向新目录。运行完成后，对该目录执行校验。</span></p>
+<div class="example"><div class="caption">Shell<span class="feedback" role="status"></span><button hidden aria-label="Copy code" data-zh-label="复制代码"><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10q0-2 2-2h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2z M15 5q0-2-2-2H5q-2 0-2 2v8q0 2 2 2"/></svg><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg></button></div><pre tabindex="0"><code>momainf sandbox run --config /path/to/operator-run.json
+momainf sandbox verify /path/to/run-output</code></pre></div>
+<p><span lang="en">For multiple hosts, <code>sandbox/topology.py</code> assigns workers to available GPU slots on Linux. The policy client lives in <code>packages/momainf-bench-client/</code>. The optional VeRL bridge lives in <code>packages/momainf-verl/</code>.</span><span lang="zh">在多机部署中，<code>sandbox/topology.py</code> 在 Linux 上按 GPU 槽位调度工作进程。策略客户端位于 <code>packages/momainf-bench-client/</code>，可选的 VeRL 训练接口位于 <code>packages/momainf-verl/</code>。</span></p>
+</section>
+<section id="modules" aria-labelledby="head-modules">
+<h2 id="head-modules"><span lang="en">Source map</span><span lang="zh">源码索引</span></h2>
+<p><span lang="en">The paths below refer to a source checkout. For the installed Python package, locate the corresponding modules directly in your environment.</span><span lang="zh">下方路径均相对于源码仓库。使用 pip 安装时，可以直接定位当前 Python 环境中的对应模块。</span></p>
+<div class="example"><div class="caption">Shell<span class="feedback" role="status"></span><button hidden aria-label="Copy code" data-zh-label="复制代码"><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10q0-2 2-2h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2z M15 5q0-2-2-2H5q-2 0-2 2v8q0 2 2 2"/></svg><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg></button></div><pre tabindex="0"><code>python -c "import momainf; print(momainf.__file__)"</code></pre></div>
+<dl class="paths source-map">
+<div><dt><code>src/momainf/cli/main.py</code></dt><dd><span lang="en">Dispatch a command and look up diagnostics.</span><span lang="zh">查找命令入口与诊断逻辑。</span></dd></div>
+<div><dt><code>src/momainf/core/paths.py</code></dt><dd><span lang="en">Resolve workspaces, installed resources and overrides.</span><span lang="zh">解析工作区、安装资源和路径覆盖。</span></dd></div>
+<div><dt><code>src/momainf/core/timing.py</code></dt><dd><span lang="en">Set physics, control and camera timing.</span><span lang="zh">设置物理、控制与相机采样频率。</span></dd></div>
+<div><dt><code>src/momainf/galaxy.py</code></dt><dd><span lang="en">Install a skill, benchmark or catalog pack.</span><span lang="zh">导入技能、任务或索引包。</span></dd></div>
+<div><dt><code>src/momainf/assets/importing.py</code></dt><dd><span lang="en">Check and import a physical object package.</span><span lang="zh">检查并导入物体资产包。</span></dd></div>
+<div><dt><code>src/momainf/scenes/package.py</code></dt><dd><span lang="en">Package, verify and install a SceneSpec.</span><span lang="zh">打包、校验并安装场景。</span></dd></div>
+<div><dt><code>src/momainf/scenes/generation/</code></dt><dd><span lang="en">Explore scene authoring and generation.</span><span lang="zh">了解场景创作与生成。</span></dd></div>
+<div><dt><code>src/momainf/scenes/render.py</code></dt><dd><span lang="en">Follow a render request from scene to output.</span><span lang="zh">跟踪从场景到渲染结果的流程。</span></dd></div>
+<div><dt><code>src/momainf/robots/bundle.py</code></dt><dd><span lang="en">Load the robot model and bind its configuration.</span><span lang="zh">载入机器人模型及其配置。</span></dd></div>
+<div><dt><code>src/momainf/planning/</code></dt><dd><span lang="en">Inspect planner interfaces and motion backends.</span><span lang="zh">查看规划器接口及运动规划后端。</span></dd></div>
+<div><dt><code>src/momainf/envs/native_session.py</code></dt><dd><span lang="en">Follow control updates and simulation stepping.</span><span lang="zh">跟踪控制更新与仿真步进。</span></dd></div>
+<div><dt><code>src/momainf/sim/</code></dt><dd><span lang="en">Inspect MuJoCo and optional simulation backends.</span><span lang="zh">查看 MuJoCo 和可选仿真后端。</span></dd></div>
+<div><dt><code>src/momainf/skills/invoker.py</code></dt><dd><span lang="en">Resolve a skill and execute it on a session or task.</span><span lang="zh">查找技能，在会话或任务上执行。</span></dd></div>
+<div><dt><code>src/momainf/data/collection.py</code></dt><dd><span lang="en">Map task, skill and seed choices to episode jobs.</span><span lang="zh">将任务、技能和种子组合为采集作业。</span></dd></div>
+<div><dt><code>src/momainf/data/recording/</code></dt><dd><span lang="en">Trace sensor samples into a Data 2.0 recording.</span><span lang="zh">跟踪传感器数据写入 Data 2.0 的过程。</span></dd></div>
+<div><dt><code>src/momainf/training/views.py</code></dt><dd><span lang="en">Select observed features and next-action targets.</span><span lang="zh">选择观测特征和下一步动作标签。</span></dd></div>
+<div><dt><code>src/momainf/benchmark/spec.py</code></dt><dd><span lang="en">Load and validate task definitions.</span><span lang="zh">读取并校验任务定义。</span></dd></div>
+<div><dt><code>src/momainf/benchmark/runner.py</code></dt><dd><span lang="en">Compose the scene and run one policy episode.</span><span lang="zh">组合场景并执行单个策略回合。</span></dd></div>
+<div><dt><code>src/momainf/benchmark/evaluator.py</code></dt><dd><span lang="en">Track progress, violations and terminal success.</span><span lang="zh">判定进度、违规与最终成功条件。</span></dd></div>
+<div><dt><code>src/momainf/benchmark/autobench/</code></dt><dd><span lang="en">Inspect automated task design.</span><span lang="zh">查看自动化任务设计流程。</span></dd></div>
+<div><dt><code>src/momainf/sandbox/config.py</code></dt><dd><span lang="en">Check the operator configuration and limits.</span><span lang="zh">检查运行方配置与资源限制。</span></dd></div>
+<div><dt><code>src/momainf/sandbox/run.py</code></dt><dd><span lang="en">Trace the supervised evaluation process.</span><span lang="zh">查看受监管的评测进程。</span></dd></div>
+<div><dt><code>src/momainf/evaluation/</code></dt><dd><span lang="en">Inspect episode metrics and planning checks.</span><span lang="zh">查看回合指标与规划检查。</span></dd></div>
+<div><dt><code>app/</code></dt><dd><span lang="en">Inspect the local web app and its browser views.</span><span lang="zh">查看本地应用及其网页界面。</span></dd></div>
+<div><dt><code>packages/</code></dt><dd><span lang="en">Find the external policy client and VeRL bridge.</span><span lang="zh">查找外部策略客户端及 VeRL 接口。</span></dd></div>
+</dl>
+<h3><span lang="en">Work on the runtime</span><span lang="zh">修改运行时</span></h3>
+<p><span lang="en">From a source checkout in a separate Python environment, install the editable package and run the local checks. Clear any workspace overrides first.</span><span lang="zh">在独立的 Python 环境中进入源码目录，清除工作区路径覆盖后进行可编辑安装，再执行本地检查。</span></p>
+<div class="example"><div class="caption">Shell<span class="feedback" role="status"></span><button hidden aria-label="Copy code" data-zh-label="复制代码"><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10q0-2 2-2h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2z M15 5q0-2-2-2H5q-2 0-2 2v8q0 2 2 2"/></svg><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg></button></div><pre tabindex="0"><code>python -m pip install -e ".[dev]"
+scripts/local_check.sh</code></pre></div>
+<div class="notes"><p><span lang="en">MoMaInf code uses Apache 2.0. The optional DexX-Force reference data retains its CC BY-NC 4.0 license. The runtime, skill pack, scene and benchmark protocols have independent versions.</span><span lang="zh">MoMaInf 代码采用 Apache 2.0。可选的 DexX-Force 参考数据沿用 CC BY-NC 4.0 许可。运行时、技能包、场景与评测协议分别管理版本。</span></p></div>
+</section>
+<div class="end"><a href="./"><span lang="en">Project homepage</span><span lang="zh">项目主页</span></a><a href="#architecture"><span lang="en">Back to top</span><span lang="zh">返回顶部</span> ↑</a></div>
+</main>
+  </div>
+  <dialog class="finder" aria-label="Search the guide" data-zh-label="搜索开发者指南">
+    <div class="query"><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0Z M15 15l6 6"/></svg><input type="search" autofocus aria-label="Search the guide" data-zh-label="搜索文档" placeholder="Find a topic or command" autocomplete="off"><button aria-label="Close" data-zh-label="关闭"><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
+    <div class="hits"></div>
+    <p hidden><span lang="en">No matches. Try a module name or a CLI command.</span><span lang="zh">没有匹配结果。试试模块名或命令行指令。</span></p>
+  </dialog>
+</body>
+</html>

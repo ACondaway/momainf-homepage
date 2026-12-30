@@ -2,7 +2,7 @@
 
 [English](README.md) · 简体中文
 
-[项目主页](https://acondaway.github.io/momainf-homepage/) · [论文](https://arxiv.org/abs/2612.35350) · [PyPI](https://pypi.org/project/momainf/) · [机器人技能库](https://www.modelscope.ai/datasets/MoMaInf-Galaxy/MoMaInf-Skills) · [场景库](https://www.modelscope.ai/datasets/MoMaInf-Galaxy/MoMaInf-Scene)
+[项目主页](https://acondaway.github.io/momainf-homepage/) · [论文](https://arxiv.org/abs/2612.35350) · [开发者文档](https://acondaway.github.io/momainf-homepage/developers.html) · [PyPI](https://pypi.org/project/momainf/) · [机器人技能库](https://www.modelscope.ai/datasets/MoMaInf-Galaxy/MoMaInf-Skills) · [场景库](https://www.modelscope.ai/datasets/MoMaInf-Galaxy/MoMaInf-Scene)
 
 MoMaInf 是面向具身智能体的仿真平台。你可以搭建可交互的环境、采集机器人示范数据、并行评测策略，再根据评测结果设计下一轮任务和场景。
 

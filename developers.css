@@ -1,0 +1,196 @@
+/* Developer guide. The shared stylesheet owns the brand, spacing tokens and language switch. */
+.guide { --text: #424247; --mono: ui-monospace, 'SFMono-Regular', Menlo, monospace }
+.guide .nav { border-bottom: 1px solid #e5e5e7 }
+.guide .product { margin-right: auto; display: flex; align-items: center; font-size: 16px; font-weight: 550; letter-spacing: -.025em }
+.guide .product::before { content: ''; width: 1px; height: 21px; background: var(--line); margin-inline: 18px }
+.guide .nav-inner, .guide .layout { width: min(91%, 1280px) }
+.layout { display: grid; grid-template-columns: clamp(210px, 18vw, 246px) minmax(0,920px); column-gap: clamp(40px,6.2vw,106px); align-items: start }
+.guide main { min-width: 0; padding: 0 0 56px; overflow-wrap: anywhere }
+.guide section { padding: clamp(45px,4.6vw,80px) 0; border-bottom: 1px solid var(--line) }
+.guide h1, .guide h2, .guide h3 { text-wrap: balance }
+.guide h1 { font-size: clamp(48px,5.1vw,82px); line-height: 1.07; letter-spacing: -.055em; margin: 0 0 .24em; font-weight: 650 }
+.guide h2 { font-size: clamp(32px,3.3vw,52px); line-height: 1.11; letter-spacing: -.041em; font-weight: 640; margin: 0 0 20px }
+.guide h3 { font-size: clamp(23px,1.95vw,30px); line-height: 1.25; letter-spacing: -.028em; margin: 36px 0 12px; font-weight: 610 }
+.guide p { line-height: 1.59; color: var(--text); font-size: clamp(17px,1.29vw,19px); letter-spacing: -.01em; text-wrap: pretty }
+.guide p + p { margin-top: 16px }
+.guide p strong { color: var(--ink); font-weight: 600 }
+.guide p a, .node-info a, .end a { color: var(--blue) }
+.guide :is(p,.node-info,.end) a:hover { text-decoration: underline; text-underline-offset: .17em }
+.guide code { font-family: var(--mono); font-size: .88em; letter-spacing: -.025em }
+.guide :is(p,dd) code { background: #f2f2f5; padding: .09em .27em; border-radius: 5px; color: #303038;  }
+html[data-lang=zh] .guide :is(h1,h2,h3,p,.caption) { letter-spacing: normal }
+html[data-lang=zh] .guide p { line-height: 1.75 }
+.guide .version { display: flex; gap: 9px; align-items: center; font-weight: 580; font-size: 17px; letter-spacing: -.012em; margin: 0 0 14px }
+.version span { font: 550 13px var(--mono); color: #475167; background: #f1f3f7; border-radius: 50px; padding: 5px 9px }
+.guide .intro-doc { font-size: clamp(21px,1.74vw,27px); line-height: 1.32; max-width: 34em; letter-spacing: -.027em; font-weight: 500; color: var(--muted) }
+.hero-links { display: flex; align-items: center; gap: 26px; margin-top: 24px }
+.hero-links .button { height: 43px; padding: 0 18px 0 22px; font-size: 15px }
+.hero-links .link { font-size: 16px; gap: .4em }
+.end { display: flex; justify-content: space-between; padding: 30px 0 0; font-size: 15px }
+.notes { margin-top: 42px }
+.guide .notes p { font-size: 14px; color: var(--muted) }
+
+/* Chapter index */
+.guide aside { position: sticky; top: calc(var(--nav) + 1px); padding: 46px 8px 24px 4px; max-height: calc(100dvh - var(--nav) - 1px); overflow: auto; overscroll-behavior: contain; z-index: 4 }
+.toc-btn { display: none }
+#chapters .group { margin: 25px 11px 7px; color: var(--muted); font-size: 13px; font-weight: 570 }
+#chapters a, .search-btn { display: flex; align-items: center; gap: 10px; min-height: 39px; margin-block: 1px; font-weight: 470; color: #404044; font-size: 15px; letter-spacing: -.01em; padding: 6px 11px; border-radius: 10px }
+#chapters .ico { opacity: .9 }
+#chapters a:hover { background: var(--soft) }
+#chapters [aria-current], #chapters [aria-current]:hover { color: #005fc6; background: #eaf3ff; font-weight: 570 }
+.search-btn { width: 100%; background: var(--soft); font-weight: 400; color: #65656a }
+.search-btn:hover { background: #f0f0f2 }
+.search-btn kbd { margin-left: auto; background: #fff; border: 1px solid var(--line); border-radius: 5px; padding: 0 6px; font: 13px/1.4 var(--mono) }
+.finder { width: min(560px,92%); border: none; padding: 0; background: white; color: var(--ink); margin: 13svh auto auto; box-shadow: 0 16px 70px #1719272b; border-radius: 22px }
+.guide:has(.finder[open]) { overflow: hidden }
+.finder::backdrop { background: rgb(24 25 30 / 28%); backdrop-filter: blur(8px) }
+.query { display: flex; align-items: center; padding: 12px 16px; gap: 12px; color: var(--muted); border-bottom: 1px solid var(--line) }
+.query input { font-size: 18px; width: 100%; min-width: 0; color: var(--ink); outline: none }
+.query button, .caption button { display: grid; place-items: center; width: 40px; height: 40px; flex-shrink: 0; border-radius: 50% }
+.query button:hover { background: var(--soft) }
+.hits { padding: 8px; overflow: auto; max-height: 54svh }
+.hits a { display: block; border-radius: 12px; padding: 10px 14px; font-weight: 550 }
+.hits a:is(:hover,:focus-visible) { background: #edf5ff; color: var(--blue) }
+.hits small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted); font-weight: 400; font-size: 14px; margin-top: 2px }
+.guide .finder p { text-align: center; font-size: 15px; padding: 8px 24px 30px }
+
+/* Interactive episode architecture */
+.guide figure { border-radius: 24px; background: var(--soft); margin: 28px 0; padding: clamp(24px,2.2vw,36px) }
+.guide .flow { margin: 36px 0 0; background: radial-gradient(ellipse 40% 70% at 48% 47%,#e5edff77,transparent),linear-gradient(125deg,#f6f7fa,#f2f3f6); container-type: inline-size }
+.guide figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 20px; line-height: 1.25; font-weight: 600; letter-spacing: -.026em }
+.guide figure small { font-size: 14px; color: var(--muted); letter-spacing: -.005em; font-weight: 400 }
+.network { display: grid; position: relative; height: clamp(228px,31cqw,277px); grid-template-columns: 26% 27% 26%; justify-content: space-between; grid-template-rows: 1fr 1fr 1fr; align-items: center; margin: 22px 0 20px }
+.wires { width: 100%; height: 100%; position: absolute; inset: 0; stroke: #b3b9c6; stroke-width: 1.6 }
+.wires path { vector-effect: non-scaling-stroke }
+.wires .trace { stroke: #618fec; stroke-dasharray: 22 240; stroke-dashoffset: -124; animation: transfer 5s linear infinite }
+@keyframes transfer { to { stroke-dashoffset: -386 } }
+.node { --signal: #1966e4; position: relative; width: 100%; display: flex; justify-content: center; align-items: center; column-gap: clamp(6px,1.1cqw,12px); color: #282833; font-size: clamp(14px,2.12cqw,18px); font-weight: 570; letter-spacing: -.02em; border-radius: clamp(12px,2cqw,18px); background: white; min-height: clamp(54px,7.5cqw,66px); border: 1px solid #1010200d; box-shadow: 0 2px 4px #132c5006,0 8px 20px #132c5009; transition: box-shadow .2s, transform .2s }
+.node .ico { width: 1.35em; height: 1.35em; color: var(--signal) }
+.node[aria-pressed=true]:not(.n-session), .node:hover { box-shadow: 0 0 0 1.5px var(--signal),0 4px 16px #243f6810 }
+.node:hover { transform: translateY(-2px) }
+.n-scene { grid-area: 1/1 }
+.n-robot { grid-area: 2/1; --signal: #6d50c3 }
+.n-task { grid-area: 3/1; --signal: #b46215 }
+.n-policy { grid-area: 1/2; --signal: #b43c84 }
+.n-session { grid-area: 2/2/4; color: white; background: linear-gradient(150deg,#353a45,#151820); flex-direction: column; min-height: clamp(92px,13cqw,122px); gap: 6px; font-weight: 580; box-shadow: 0 6px 18px #131a3436 }
+.n-session .ico { color: #fff; width: 2em; height: 2em; stroke-width: 1.45 }
+.n-session[aria-pressed=true] { box-shadow: 0 0 0 3px #fff,0 8px 22px #263a6529 }
+.n-recorder { grid-area: 1/3/3; transform: translateY(-9%); --signal: #007e72; align-self: center; top: -7% }
+.n-recorder:hover { transform: translateY(calc(-9% - 2px)) }
+.n-score { grid-area: 2/3/4; --signal: #32783a }
+.node-info { padding-top: 19px; border-top: 1px solid #d7dce6 }
+.node-info a { display: inline-flex; align-items: center; gap: 8px; min-height: 26px; line-height: 1.3; font-weight: 500; max-width: 100% }
+.node-info a code { min-width: 0; overflow-wrap: anywhere }
+.node-info a:hover .ico { transform: translateX(2px) }
+.guide .flow p { font-size: 16px; margin-top: 5px; line-height: 1.46 }
+
+/* CLI and Python examples */
+.example { background: #1d2028; color: #f6f6fa; margin: 21px 0 25px; border-radius: 18px; overflow: hidden }
+.guide :is(.example,figure):last-child { margin-bottom: 0 }
+.caption { display: flex; align-items: center; gap: 8px; padding: 5px 9px 5px 22px; color: #d5d8df; font-size: 14px; font-weight: 500; border-bottom: 1px solid #ffffff1a; min-height: 46px }
+.feedback { margin-left: auto; color: #d0e9ff; font-weight: 400; font-size: 13px }
+.caption button { color: #edeff4 }
+.caption button:hover { background: #ffffff19 }
+.caption .ok { color: #7de8c5 }
+.caption button:not(.ok) svg:last-child, .caption .ok svg:first-child { display: none }
+.example pre { padding: 18px 22px 22px; overflow: auto; tab-size: 4; overscroll-behavior-x: contain; scrollbar-color: #646873 #1d2028; font-size: 16.5px }
+.example pre:focus-visible { outline-offset: -4px; border-radius: 10px }
+.example code { display: block; min-width: max-content; width: max-content; line-height: 1.68; letter-spacing: 0 }
+.paths { margin-block: 22px }
+.paths > div { border-bottom: 1px solid #e4e4e7; display: grid; gap: 18px; grid-template-columns: minmax(200px, 36%) 1fr; align-items: baseline; padding-block: 15px }
+.paths dt { font-weight: 560 }
+.paths dd { margin: 0; color: var(--text); font-size: 16px }
+.paths code { font-size: 14px; color: #174985 }
+.source-map > div { grid-template-columns: minmax(330px, 47%) 1fr }
+.source-map dt { font-size: 15px }
+.source-map dd { font-size: 15px }
+.paths > div:first-child { border-top: 1px solid #e4e4e7 }
+.guide .timing figcaption { margin-bottom: 20px }
+.timing > div { display: grid; align-items: center; grid-template-columns: 150px 76px 1fr; margin: 18px 0; font-size: 16px }
+.timing b { font-size: 14px; font-weight: 580; font-variant-numeric: tabular-nums }
+.timing svg { width: 100%; height: 26px; stroke: #8f9ab1; stroke-width: 1 }
+.timing .tick { stroke: #2668d3; stroke-width: 2; vector-effect: non-scaling-stroke }
+.timing div:nth-of-type(2) .tick { stroke: #7755b9; stroke-width: 3 }
+.timing div:nth-of-type(3) .tick { stroke: #008270; stroke-width: 4 }
+.timing small { display: block; line-height: 1.5; margin-top: 20px }
+.exchange { display: grid; grid-template-columns: 30% 1fr 30%; align-items: center; text-align: center }
+.exchange div { display: grid; justify-items: center; gap: 5px }
+.exchange .ico { margin-bottom: 6px; width: 30px; height: 30px; color: var(--blue) }
+.exchange strong { font-size: 18px; font-weight: 600 }
+.guide .exchange code { font-size: 14px; color: var(--muted) }
+.arrows { position: relative; color: #495363; font-size: 13px }
+.arrows i { display: block; width: 95%; height: 1.5px; position: relative; background: #5481c9; margin: 2px 0 }
+.arrows i::after { content: ''; position: absolute; right: 0; width: 6px; height: 6px; border: solid #5481c9; border-width: 1.5px 1.5px 0 0; transform: translateY(-3px) rotate(45deg) }
+.arrows i + i { transform: rotate(180deg); margin-top: 8px }
+
+@media (max-width: 1080px) {
+  .layout { grid-template-columns: 195px minmax(0,1fr); column-gap: 34px }
+  #chapters a { font-size: 14px; gap: 7px }
+  .paths > div { grid-template-columns: 1fr; gap: 4px }
+}
+@media (max-width: 910px) {
+  .guide .layout { display: block; width: min(89%,760px) }
+  .guide .nav-inner { width: min(89%,760px) }
+  .guide aside { display: flex; justify-content: space-between; align-items: center; position: sticky; top: var(--nav); height: 51px; overflow: visible; padding: 0; border-bottom: 1px solid var(--line); background: white }
+  .guide .toc-btn { display: flex; align-items: center; justify-content: space-between; flex: 1; max-width: 80%; gap: 12px; min-height: 44px; font-weight: 550; font-size: 15px }
+  .toc-btn[aria-expanded=true] .ico { transform: rotate(180deg) }
+  .guide .search-btn { width: 40px; height: 40px; background: none }
+  .search-btn kbd,.search-btn span { display: none }
+  .toc-btn[aria-expanded=false] ~ #chapters { display: none }
+  #chapters { position: absolute; left: -6%; right: -6%; top: 100%; padding: 0 5.5% 18px; background: white; max-height: calc(100dvh - var(--nav) - 54px); overflow-y: auto; box-shadow: 0 20px 25px #10152310; border-bottom: 1px solid var(--line) }
+  #chapters .group { margin-top: 16px }
+  #chapters a { font-size: 16px; min-height: 44px }
+  .guide section { scroll-margin-top: 52px }
+  .guide aside:focus-within { scroll-margin-top: 0 }
+}
+@media (max-width: 680px) {
+  .guide h1 { font-size: clamp(34px,9.6vw,54px) }
+  .guide h2 { font-size: clamp(28px,7.8vw,38px) }
+  .guide p { font-size: 16px }
+  .guide .intro-doc { font-size: 19px }
+  .guide .product { font-size: 14px }
+  .guide .product::before { margin-inline: 10px }
+  .guide section { padding-block: 38px }
+  .guide .version { font-size: 15px }
+  .version span { font-size: 12px }
+  .hero-links { flex-wrap: wrap; gap: 16px }
+  .hero-links .button { height: 42px; font-size: 14px; padding-inline: 16px }
+  .hero-links .link { font-size: 14px }
+  .guide figure { padding: 18px; border-radius: 20px }
+  .guide figcaption { align-items: start; flex-direction: column; font-size: 18px; gap: 5px }
+  .guide .flow { margin-top: 28px; padding-inline: 14px }
+  .network { grid-template-columns: 29% 32% 29%; height: 232px; margin-block: 12px }
+  .node { display: flex; flex-direction: column; gap: 4px; min-height: 62px; font-size: clamp(10.5px,3.55cqw,14px); line-height: 1.25; letter-spacing: -.025em; border-radius: 11px }
+  .node .ico { width: 20px; height: 20px }
+  .n-session { min-height: 83px }
+  .n-session .ico { width: 24px; height: 24px }
+  .guide .flow p { font-size: 15px }
+  .node-info { padding-top: 12px }
+  .node-info a code { font-size: 12px }
+  .example pre { padding: 14px 16px 18px; font-size: 15px }
+  .caption { padding-left: 16px }
+  .paths dd { font-size: 15px }
+  .paths code { font-size: 13px }
+  .timing > div { grid-template-columns: 1fr auto; gap: 6px; margin: 12px 0 }
+  .timing svg { height: 19px; grid-column: span 2 }
+  .guide .exchange { grid-template-columns: 31% 38% 31%; padding-inline: 8px }
+  .exchange strong { font-size: 14px }
+  .exchange .ico { width: 24px; height: 24px }
+  .guide .exchange code, .arrows { font-size: 11px }
+  .arrows i { width: 76% }
+}
+@media (max-width: 440px) {
+  .guide .product { display: none }
+  .guide .tools { gap: 12px }
+}
+@media (max-width: 355px) {
+  .hero-links, .hero-links .link { gap: 8px }
+  .hero-links .link, .hero-links .button { font-size: 13px }
+  .hero-links .button { padding-inline: 12px }
+  .guide .flow { padding-inline: 10px }
+  .guide .exchange code { font-size: 10px }
+  .node { font-size: 10px }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wires .trace { display: none }
+}

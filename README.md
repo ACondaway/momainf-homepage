@@ -2,7 +2,7 @@
 
 English · [简体中文](README.zh-CN.md)
 
-[Website](https://acondaway.github.io/momainf-homepage/) · [Paper](https://arxiv.org/abs/2612.35350) · [PyPI](https://pypi.org/project/momainf/) · [Robot skills](https://www.modelscope.ai/datasets/MoMaInf-Galaxy/MoMaInf-Skills) · [Scenes](https://www.modelscope.ai/datasets/MoMaInf-Galaxy/MoMaInf-Scene)
+[Website](https://acondaway.github.io/momainf-homepage/) · [Paper](https://arxiv.org/abs/2612.35350) · [Developer guide](https://acondaway.github.io/momainf-homepage/developers.html) · [PyPI](https://pypi.org/project/momainf/) · [Robot skills](https://www.modelscope.ai/datasets/MoMaInf-Galaxy/MoMaInf-Skills) · [Scenes](https://www.modelscope.ai/datasets/MoMaInf-Galaxy/MoMaInf-Scene)
 
 MoMaInf is a simulation platform for embodied agents. Build interactive environments, collect robot demonstrations and evaluate policies in parallel. Evaluation results guide the next round of task and scene generation.
 
